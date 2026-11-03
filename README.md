@@ -31,15 +31,3 @@ maude -no-banner demo-biblioteca.maude < /dev/null
 ```bash
 maude -no-banner verificacao.maude < /dev/null
 ```
-
-## Layout
-
-- `src/biblioteca.maude`: layered modules `LIVRO-USUARIO`, `ACERVO`, `USUARIOS`, `BIBLIOTECA`, `DIAGNOSTICO`.
-- `src/demo-biblioteca.maude`: `DEMO-BIBLIOTECA` with 75 numbered tests, the automatic check `CONFERENCIA` and 3 step-by-step traces.
-- `src/verificacao.maude`: exhaustive check with `search` over all states reachable with 4 books and 2 users.
-- `docs/relatorio.md`: the report (in Portuguese).
-- `docs/resumo-projeto.md`: project summary and design decisions (what to explain).
-- `docs/como-rodar.md`: how to run the code and read Maude's output.
-- `docs/apresentacao.md`: presentation guide (script, demo, likely questions).
-- `docs/slides/apresentacao-biblioteca.tex`: presentation slides (LaTeX/Beamer source), with the compiled PDFs (`apresentacao-biblioteca.pdf` and `apresentacao-biblioteca-notas.pdf`, which adds the speaker notes).
-- `docs/execucao/`: real execution logs and the module signature.
