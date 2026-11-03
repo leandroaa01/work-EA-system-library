@@ -1,8 +1,9 @@
 # Especificação Algébrica de um Sistema de Biblioteca em Maude
 
-**Disciplina:** Estruturas Algébricas — Uso das Estruturas Algébricas para a Especificação de Sistemas
-**Sistema:** Proposta 1 — Sistema de Biblioteca
-**Ferramenta:** Maude 3.5.1 (execuções reais, macOS arm64)
+**Autores:** Carlos Alberto de Lima Neto, Eduardo Nestor Ferreira Marinho, Guilherme Augusto Pondofe Santana, Leandro Andrade de Araujo, Lucas Apolônio e Maria Fernanda Magalhaes Freitas\
+**Disciplina:** DIM0167 — Estruturas Algébricas (UFRN), Prof. Valdigleis S. Costa — Uso das Estruturas Algébricas para a Especificação de Sistemas\
+**Sistema:** Proposta 1 — Sistema de Biblioteca\
+**Ferramenta:** Maude 3.5.1 (execuções reais, macOS arm64)\
 **Arquivos:** `src/biblioteca.maude`, `src/demo-biblioteca.maude`, `src/verificacao.maude`, `docs/execucao/*`
 
 ---
@@ -107,7 +108,7 @@ Subsorts: `Item < Acervo`, `Item < ItemOuErro`, `IdUsuario < Usuarios`. Importad
 
 | Categoria | Operadores |
 |---|---|
-| **Construtores** `[ctor]` | `livro`, `usuario`, `disponivel`, `emprestado`, `item`, `nilA`, `_;_`, `livroInexistente`, `nilU`, `_&_`, `biblioteca`, `ok`, `err…` (9 constantes de `Diagnostico`) |
+| **Construtores** `[ctor]` | `livro`, `usuario`, `disponivel`, `emprestado`, `item`, `nilA`, `_;_`, `livroInexistente`, `nilU`, `_&_`, `biblioteca`, `ok` e as 9 constantes `err…` de `Diagnostico` |
 | **Definidos** (sem `[ctor]`) | `getId`, `comStatus`, `itemDisponivel?`, `itemDe?`, `totalA`, `qtdDisponiveisA`, `qtdEmprestadosA`, `existeA?`, `disponivelA?`, `possuiA?`, `buscarA`, `livrosDeA`, `idsUnicosA?`, `removerA`, `definirStatus`, `totalU`, `existeU?`, `removerU`, `unicosU?`, `bibliotecaVazia`, `limiteEmprestimos`, todas as consultas, guardas, modificadores e invariantes de `BIBLIOTECA`, `donosRegA?`, `diag…` |
 
 ### 3.3 CONTRATO DA ASSINATURA
@@ -157,7 +158,7 @@ Legenda de categoria: **C** construtor, **Q** consulta, **M** modificador, **P**
 
 ### 3.4 Variáveis
 
-Todas declaradas com sort, agrupadas por sort e por módulo. Exemplos de `ACERVO`: `var A : Acervo . var I : Item . vars L L1 : IdLivro . vars U : IdUsuario . var T : String . var S : Status .` Em `BIBLIOTECA`: `var B : Biblioteca . var Us : Usuarios .`, e assim por diante.
+Todas as variáveis são declaradas com seu sort, módulo a módulo. Em `ACERVO`: `var A : Acervo . var I : Item . var L : IdLivro . var U : IdUsuario . var T : String . var S : Status .` Em `USUARIOS`: `vars U U1 : IdUsuario . var Us : Usuarios .` Em `BIBLIOTECA`: `var A : Acervo . var Us : Usuarios . var L : IdLivro . var U : IdUsuario . var T : String . var B : Biblioteca .` O código completo está em `src/biblioteca.maude`.
 
 ---
 
@@ -176,7 +177,7 @@ op _;_  : Acervo Acervo -> Acervo [ctor assoc id: nilA] .
 2. **Equações valem módulo as leis.** O padrão `I ; A` (com `I : Item`, `A : Acervo`) casa com todo acervo não vazio, tomando `I` como o primeiro item e `A` como o resto. Para um acervo unitário, `A = nilA`. Assim bastam **duas** equações por operador recursivo, "vazio" e "cabeça + resto".
 3. **O casamento é determinístico.** Como `_;_` não é comutativo, `I ; A` só casa tomando o primeiro item. A ordem de inserção (cronológica, `A ; novo`) é preservada.
 
-`Usuarios` (`nilU`, `_&_`) é um segundo monóide, construído da mesma forma. A escolha por `assoc id:` em vez da lista recursiva `Item Acervo` simplifica a concatenação (`A ; item(...)`) e torna o monóide explícito na assinatura, ao custo de o casamento ser equacional (mais sofisticado). Funcionou sem problema de terminação ou confluência, e o teste aleatório (seção 8.4) confirma.
+`Usuarios` (`nilU`, `_&_`) é um segundo monóide, construído da mesma forma. A escolha por `assoc id:` em vez da lista recursiva `Item Acervo` simplifica a concatenação (`A ; item(...)`) e torna o monóide explícito na assinatura, ao custo de o casamento ser equacional (mais sofisticado). Funcionou sem problema de terminação ou confluência: nos testes da seção 8 todos os termos reduzem a um valor, e a verificação exaustiva da seção 8.4 percorre milhares de estados sem encontrar violação.
 
 ### 4.2 Relação usuário–livro via `Status`
 
@@ -266,22 +267,23 @@ Política: **estado inalterado** (guarda `podeX?` falsa ⇒ equação devolve o 
 ### 7.1 Organização em camadas
 
 ```
-LIVRO-USUARIO ──> ACERVO ────────┐
-              └─> USUARIOS ──────┴─> BIBLIOTECA ──> DIAGNOSTICO
+            ┌──> ACERVO ────┐
+LIVRO-USUARIO               ├──> BIBLIOTECA ──> DIAGNOSTICO
+            └──> USUARIOS ──┘
 ```
 
-Cada `fmod` usa `protecting` (importa sem alterar a semântica dos sorts importados: sem "lixo" nem identificação indevida). O arquivo é carregado com `load biblioteca.maude`.
+Cada `fmod` importa os anteriores com `protecting`; `LIVRO-USUARIO` importa `NAT` e `STRING`. O `protecting` importa sem alterar a semântica dos sorts importados (sem "lixo" nem identificação indevida). O arquivo é carregado com `load biblioteca.maude`.
 
 ### 7.2 Mecanismos Maude e seu significado formal
 
 | Mecanismo | Significado formal | Onde |
 |---|---|---|
-| `fmod … endfm` | Módulo funcional: a semântica é a **álgebra inicial** \(T_{\Sigma/E}\). Dois termos fechados são iguais sse deduzíveis de `E` (módulo axiomas). Reescrever orientado ⇒ forma normal. | todos |
+| `fmod … endfm` | Módulo funcional: a semântica é a **álgebra inicial** $T_{\Sigma/E}$. Dois termos fechados são iguais sse deduzíveis de `E` (módulo axiomas). Reescrever orientado ⇒ forma normal. | todos |
 | `protecting M` | Importação que preserva a álgebra inicial de `M` (sem novos valores nem colapsos). | todos |
 | `sort`, `subsort A < B` | `A ⊆ B` entre carregadores; um `A` pode ocupar lugar de `B`. | `Item < Acervo`, `Item < ItemOuErro`, `IdUsuario < Usuarios` |
-| `[ctor]` | Marca o operador como construtor (\(\Sigma_C\)). Não muda a semântica; delimita os valores canônicos e permite verificar suficiente completude. | construtores |
-| `assoc` | \((x * y) * z = x * (y * z)\). Os termos são classes módulo associatividade, e o casamento é feito sobre listas achatadas. | `_;_`, `_&_` |
-| `id: e` | `e` é neutro: \(e * x = x = x * e\). Com `assoc`, define **monóide**. Permite `A = nilA` em `I ; A`. | `_;_`, `_&_` |
+| `[ctor]` | Marca o operador como construtor ($\Sigma_C$). Não muda a semântica; delimita os valores canônicos e permite verificar suficiente completude. | construtores |
+| `assoc` | $(x * y) * z = x * (y * z)$. Os termos são classes módulo associatividade, e o casamento é feito sobre listas achatadas. | `_;_`, `_&_` |
+| `id: e` | `e` é neutro: $e * x = x = x * e$. Com `assoc`, define **monóide**. Permite `A = nilA` em `I ; A`. | `_;_`, `_&_` |
 | `if_then_else_fi` | `if true then a else b fi = a`; `if false then a else b fi = b`. Implementa as **guardas** de forma explícita. | modificadores, buscas |
 | `==`, `=/=` | Igualdade/desigualdade entre formas normais (decidível: o sistema é terminante e confluente). | testes e guardas |
 | `ceq l = r if c` *(não usado)* | Equação condicional: `l = r` vale quando `c` reduz a `true`. Equivale ao `if`. | — |
@@ -312,7 +314,7 @@ Execução: `cd src && maude -no-banner demo-biblioteca.maude`, Maude 3.5.1. O l
 
 - `lib0`: 4 usuários (`ana`=1, `bruno`=2, `carla`=3, `davi`=4) e 5 livros (l1 "Dom Casmurro", l2 "Memorias Postumas", l3 "Grande Sertao Veredas", l4 "Vidas Secas", l5 "Capitaes da Areia").
 - `lib1` (história `h1…h7`): entra l6 "O chamado de Cthulhu"; Ana pega l1, l2, l4; Bruno pega l3 e devolve; Carla pega l3. Resultado: 6 livros, 4 emprestados, 2 disponíveis.
-- `pequena`: 1 livro, 1 usuário (para os traces).
+- `pequena`: 1 livro (l1) e 1 usuário (`ana`), usada no teste [33] (remover o único livro).
 - `ruim1`, `ruim2`, `ruim3`: estados montados à mão, **inválidos**.
 
 ### 8.2 Resultados (saídas reais do Maude)
@@ -343,7 +345,7 @@ Execução: `cd src && maude -no-banner demo-biblioteca.maude`, Maude 3.5.1. O l
 | [39]/[40] | **R4** (I3, I4) | `devolver(lib0,l1,ana) == lib0` / `devolver(lib1,l1,bruno) == lib1` | `true` ×2 |
 | [41]/[42] | **R5** (I5) | `removerLivro(lib1, l1) == lib1` / `(lib0, l7) == lib0` | `true` ×2 |
 | [43]/[44] | **R6** (I6) | `addLivro(lib0, l1, …) == lib0` / `totalLivros(…)` | `true` / `5` |
-| [45]–[50] | E1, E3, E2, E4, fronteira | inválidos extras mantêm o estado | `true` ×6 |
+| [45]–[50] | E1, E3, E2 (×2), E4, fronteira | registrar duplicado, emprestar a usuário inexistente, remover usuário com livros / inexistente, 4º empréstimo, emprestar em biblioteca vazia: estado mantido | `true` ×6 |
 | [51] | operação válida muda o estado | `qtdEmprestados(emprestar(lib1, l5, bruno))` | `5` |
 | [52]/[53] | guardas | `podeEmprestar?(lib1,l5,ana)` / `(…,bruno)` | `false` / `true` |
 | [54]–[63] | diagnóstico | `diagX(...)` | `errLivroInexistente`, `errLivroJaEmprestado`, `errUsuarioInexistente`, `errLimiteExcedido`, `ok`, `errNaoEmprestadoAoUsuario`, `errLivroEmprestado`, `errIdRepetido`, `errUsuarioRepetido`, `errUsuarioComLivros` |
@@ -415,7 +417,7 @@ A verificação foi **validada por mutação**: em cópias de `biblioteca.maude`
 | sem R5 (remove livro emprestado) | V2 |
 | sem R4 (devolve livro de outro usuário) | V2 |
 
-O limite do método: a busca vale só para 4 livros e 2 usuários. Para tamanho arbitrário valem as provas por indução (seção 10).
+O limite do método: a busca vale só para 4 livros e 2 usuários. Para tamanho arbitrário valem as provas por indução (seção 9).
 
 ---
 
@@ -426,6 +428,7 @@ Notação: `A` acervo, `B = biblioteca(A, Us)`.
 **P1.** Se `¬existeA?(A, L)`, então `totalLivros(addLivro(B, L, T)) = totalLivros(B) + 1`.
 
 *Lema 1:* `totalA(A ; C) = totalA(A) + totalA(C)`. Indução estrutural em `A`.
+
 - Base `A = nilA`: `totalA(nilA ; C) = totalA(C) = 0 + totalA(C)` (identidade e equação de `totalA(nilA)`).
 - Passo `A = I ; A'`: `totalA(I ; A' ; C) = 1 + totalA(A' ; C) = 1 + totalA(A') + totalA(C) = totalA(I ; A') + totalA(C)`, usando a hipótese de indução (HI).
 
@@ -434,16 +437,21 @@ Notação: `A` acervo, `B = biblioteca(A, Us)`.
 **P2.** Se `podeEmprestar?(B, L, U)`, então `devolver(emprestar(B, L, U), L, U) = B` e, em particular, `disponivel?(…, L) = true` (R3).
 
 *Lema 2 (R3):* `disponivelA?(definirStatus(A, L, disponivel), L) = existeA?(A, L)`. Indução em `A`: vazio dá `false = false`. Em `I ; A'`, se `getId(I) = L`, o item vira disponível e `itemDisponivel?` dá `true`; caso contrário, aplica-se a HI ao resto.
+
 *Lema 3:* `possuiA?(definirStatus(A, L, emprestado(U)), U, L) = existeA?(A, L)`. Mesma indução.
+
 *Lema 4:* `definirStatus(definirStatus(A, L, S1), L, S2) = definirStatus(A, L, S2)`, e `definirStatus(A, L, S) = A` se o item `L` já tem status `S`. Indução em `A`.
 
 *Prova de P2:* o empréstimo foi permitido, então `L ∈ A`, está disponível e `emprestar` produz `A1 = definirStatus(A, L, emprestado(U))`. Pelo Lema 3, `podeDevolver?` é verdadeira. Logo `devolver` produz `definirStatus(A1, L, disponivel) = definirStatus(A, L, disponivel)` (Lema 4), que é `A`, pois `L` já estava disponível (Lema 4, segunda parte). ∎ (Teste [31] instancia P2 forte.)
 
 **P3 (guarda ⇒ estado inalterado).** Para todo modificador `m`, se `podeX?` reduz a `false`, então `m(B, …) = B`.
+
 *Prova:* cada modificador é `if podeX?(…) then … else biblioteca(A, Us) fi`; pela equação `if false then a else b fi = b`, o resultado é `biblioteca(A, Us) = B`. ∎ **Idempotência:** `emprestar(emprestar(B,L,U),L,U) = emprestar(B,L,U)`, pois, após o 1º empréstimo válido, `L` não está mais disponível (Lema 2/3) e a 2ª chamada cai no ramo `else`.
 
 **P4 (R7 preservado por todas as operações).**
+
 *Lema 5:* para **todo** `A`, `qtdDisponiveisA(A) + qtdEmprestadosA(A) = totalA(A)`. Indução em `A`:
+
 - Base: `0 + 0 = 0`.
 - Passo `A = item(L,T,S) ; A'`, por casos nos **dois** construtores de `Status`: se `S = disponivel`, `(1 + qD(A')) + qE(A') = 1 + total(A')`; se `S = emprestado(U)`, `qD(A') + (1 + qE(A')) = 1 + total(A')`. Ambos usam a HI. ∎
 
@@ -459,9 +467,10 @@ Como o Lema 5 vale para **todo** acervo, `contagemOk?` vale para todo estado, e 
 | `devolver` | só troca `emprestado(U)` por `disponivel`; ids e usuários não mudam |
 
 **P5.** Se `idsUnicos?(B)` e `podeAddLivro?(B, L)`, então `idsUnicos?(addLivro(B, L, T))`.
+
 *Lema 6:* `idsUnicosA?(A ; I) = idsUnicosA?(A) ∧ ¬existeA?(A, getId(I))`. Indução em `A`: base `idsUnicosA?(I) = ¬existeA?(nilA, …) ∧ true = true`; passo por `existeA?` sobre `I' ; A'` e a HI. A guarda de R6 fornece o segundo conjunto. ∎
 
-*Observação técnica:* propriedades com variável livre (ex.: `b : Biblioteca`) não reduzem em Maude, porque as guardas dependem da forma de `b`. Por isso as provas são por indução (acima), e **validadas com instâncias concretas** na demo (testes [24]–[31], [65]–[70]) e com a verificação exaustiva (8.4).
+*Observação técnica:* propriedades com variável livre (ex.: `b : Biblioteca`) não reduzem em Maude, porque as guardas dependem da forma de `b`. Por isso as provas são por indução (acima), e **validadas com instâncias concretas** na demo (testes [24]–[31], [65]–[70]) e com a verificação exaustiva (8.4), que cobre todos os estados alcançáveis com 4 livros e 2 usuários.
 
 ---
 
@@ -481,7 +490,7 @@ Datas, prazos e multas; reservas e filas de espera; renovação; múltiplos exem
 
 ### 10.4 (iv) Propriedades expressas
 
-R1–R7 como guardas e invariantes; E1–E4; P1 (cardinalidade após inserção), P2 (devolver desfaz emprestar), P3 (guarda ⇒ estado inalterado, idempotência), P4 (R7 vale em todo estado e é preservado por todas as operações), P5 (unicidade de ids preservada por `addLivro`). Além disso, a equivalência `podeX? ⇔ diagX = ok ⇔ estado muda` foi verificada em 12000 casos (8.4).
+R1–R7 como guardas e invariantes; E1–E4; P1 (cardinalidade após inserção), P2 (devolver desfaz emprestar), P3 (guarda ⇒ estado inalterado, idempotência), P4 (R7 vale em todo estado e é preservado por todas as operações), P5 (unicidade de ids preservada por `addLivro`). Além disso, a equivalência `podeX? ⇔ diagX = ok ⇔ estado muda` foi verificada de forma exaustiva por `search` em todos os 6613 estados alcançáveis (busca V2 da seção 8.4).
 
 ### 10.5 (v) Como as operações inválidas são impedidas/representadas
 
@@ -498,7 +507,7 @@ A cadeia **informal → abstração → assinatura → equações → termos →
 
 **Limitações do trabalho:** a suficiente completude não foi checada com a ferramenta SCC do Maude (só há evidência indireta, em V1); a busca exaustiva cobre apenas 4 livros e 2 usuários; as provas foram feitas em papel.
 
-### Apêndice — Reprodução e arquivos
+## Apêndice A — Reprodução e arquivos
 
 ```bash
 cd src
@@ -508,7 +517,7 @@ maude -no-banner verificacao.maude < /dev/null > ../docs/execucao/log-verificaca
 
 | Arquivo | Conteúdo |
 |---|---|
-| `src/biblioteca.maude` | 5 módulos: `LIVRO-USUARIO`, `ACERVO`, `USUARIOS`, `BIBLIOTECA`, `DIAGNOSTICO` (código completo) |
+| `src/biblioteca.maude` | 5 módulos: `LIVRO-USUARIO`, `ACERVO`, `USUARIOS`, `BIBLIOTECA`, `DIAGNOSTICO` (código completo, reproduzido no Apêndice B do PDF) |
 | `src/demo-biblioteca.maude` | `DEMO-BIBLIOTECA`, 75 testes numerados, `CONFERENCIA` (auto-conferência) e 3 traces |
 | `src/verificacao.maude` | `COERENCIA` e `DINAMICA` (regras `rl`) com 7 buscas `search` |
 | `docs/execucao/log-demo.txt` | log real completo |

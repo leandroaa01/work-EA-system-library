@@ -164,4 +164,5 @@ Para desligar: `set trace off .`.
 | Resultado da verificação exaustiva (`search`) | `docs/execucao/log-verificacao.txt` |
 | Verificação exaustiva | `src/verificacao.maude` |
 | Sorts e operadores como o Maude os enxerga | `docs/execucao/assinatura.txt` |
-| Explicação formal completa | `docs/relatorio.md` |
+| Relatório para entrega (PDF, 11 páginas) | `docs/relatorio.pdf` |
+| Fonte do relatório (Markdown) | `docs/relatorio.md` |

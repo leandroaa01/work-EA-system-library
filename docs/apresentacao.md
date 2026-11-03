@@ -4,7 +4,20 @@
 
 ## Slides prontos
 
-`docs/slides/apresentacao-biblioteca.pptx`: 17 slides mais 1 de backup (mecanismos do Maude), 16:9, editável no PowerPoint e no Google Slides. **Cada slide tem notas do apresentador** com o que falar (veja em *Exibir → Notas*). Os slides seguem o roteiro da seção 2 abaixo:
+`docs/slides/apresentacao-biblioteca.tex` é o **código-fonte** dos slides (LaTeX/Beamer): 17 slides mais 1 de backup (mecanismos do Maude), 16:9. Dois PDFs já compilados:
+
+- `apresentacao-biblioteca.pdf`: os slides, para projetar.
+- `apresentacao-biblioteca-notas.pdf`: cada slide seguido de uma página com **as notas do apresentador** (o que falar), para imprimir ou ler no ensaio.
+
+Para editar, mude o `.tex` e recompile (pede só o `pdflatex`, com pacotes padrão do TeX Live), duas vezes:
+
+```bash
+cd docs/slides
+pdflatex apresentacao-biblioteca.tex
+pdflatex -jobname=apresentacao-biblioteca-notas "\def\comnotas{1}\input{apresentacao-biblioteca.tex}"
+```
+
+Cada slide é um bloco `\begin{frame}...\end{frame}` e as notas ficam no `\nota{...}` dentro dele. Um comentário `%` no topo do arquivo repete esses comandos. Os slides seguem o roteiro da seção 2 abaixo:
 
 | Slides | Roteiro |
 |---|---|
@@ -97,5 +110,5 @@ Cada pessoa precisa saber explicar **o projeto inteiro em alto nível** e uma pa
 - [ ] Todos sabem o que é cada regra (R1–R7, E1–E4) sem consultar.
 - [ ] Todos conseguem explicar o monóide e o papel de `Status`.
 - [ ] Combinar quem faz a demonstração ao vivo.
-- [ ] Confirmar o tamanho do grupo (o enunciado permite **até 4**; o `README.md` lista 5 autores).
-- [ ] Enviar o trabalho por e-mail até **30 de outubro** para valdigleis@dimap.ufrn.br (relatório, `biblioteca.maude`, `demo-biblioteca.maude`, `verificacao.maude`, exemplos de execução).
+- [ ] Confirmar o tamanho do grupo com o professor: o enunciado permite **até 4** integrantes e o trabalho lista **6** autores.
+- [ ] Enviar o trabalho por e-mail para valdigleis@dimap.ufrn.br (o prazo do enunciado era **30 de outubro**): `docs/relatorio.pdf`, `biblioteca.maude`, `demo-biblioteca.maude`, `verificacao.maude` e os logs de `docs/execucao/`.

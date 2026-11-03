@@ -1,7 +1,7 @@
 # Algebraic Structures - Library System
 
 ## Authors
-This project was developed by Carlos Alberto de Lima Neto (<carlos.neto.087@ufrn.edu.br>), Eduardo Nestor Ferreira Marinho (<eduardonestormarinho228@gmail.com>), Guilherme Augusto Pondofe Santana (<guilherme.pondofe.107@ufrn.edu.br>), Leandro Andrade de Araujo (<leandro.andrade.401@ufrn.edu.br>), and Maria Fernanda Magalhaes Freitas (<fernanda.magalhaes.071@ufrn.edu.br>), as part of the *EA* course at UFRN.
+This project was developed by Carlos Alberto de Lima Neto (<carlos.neto.087@ufrn.edu.br>), Eduardo Nestor Ferreira Marinho (<eduardonestormarinho228@gmail.com>), Guilherme Augusto Pondofe Santana (<guilherme.pondofe.107@ufrn.edu.br>), Leandro Andrade de Araujo (<leandro.andrade.401@ufrn.edu.br>), Lucas Apolônio, and Maria Fernanda Magalhaes Freitas (<fernanda.magalhaes.071@ufrn.edu.br>), as part of the *EA* course at UFRN.
 
 ## Compilling and Running
 1 Clone this repository:
@@ -41,5 +41,5 @@ maude -no-banner verificacao.maude < /dev/null
 - `docs/resumo-projeto.md`: project summary and design decisions (what to explain).
 - `docs/como-rodar.md`: how to run the code and read Maude's output.
 - `docs/apresentacao.md`: presentation guide (script, demo, likely questions).
-- `docs/slides/apresentacao-biblioteca.pptx`: presentation slides (with speaker notes).
+- `docs/slides/apresentacao-biblioteca.tex`: presentation slides (LaTeX/Beamer source), with the compiled PDFs (`apresentacao-biblioteca.pdf` and `apresentacao-biblioteca-notas.pdf`, which adds the speaker notes).
 - `docs/execucao/`: real execution logs and the module signature.
