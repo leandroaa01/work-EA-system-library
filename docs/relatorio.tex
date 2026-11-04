@@ -1,0 +1,442 @@
+% Compilar a partir da pasta docs/ (os trechos de código vêm de ../src/biblioteca.maude):
+%   pdflatex relatorio.tex
+%   pdflatex relatorio.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[shorthands=off,brazil]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,booktabs,tabularx}
+\usepackage[font=small]{caption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\m}[1]{\texttt{#1}}
+\newcommand{\cons}{\mathbin{\texttt{;}}}
+
+\theoremstyle{definition}
+\newtheorem{lema}{Lema}
+\newtheorem{propriedade}{Propriedade}
+\renewcommand{\thepropriedade}{P\arabic{propriedade}}
+
+\lstdefinelanguage{Maude}{
+  morekeywords={fmod,endfm,mod,endm,is,protecting,sort,sorts,subsort,subsorts,
+                op,ops,var,vars,eq,rl,if,then,else,fi,and,or,not},
+  sensitive=true,
+  alsoletter={?},
+  morecomment=[l]{***},
+  morestring=[b]",
+}
+\lstset{
+  language=Maude,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{black!60},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  breaklines=true,
+  frame=lines,
+  framesep=4pt,
+  aboveskip=0.6em,
+  belowskip=0.6em,
+  literate={á}{{\'a}}1 {ã}{{\~a}}1 {ç}{{\c{c}}}1 {é}{{\'e}}1 {ó}{{\'o}}1 {õ}{{\~o}}1,
+}
+\newcommand{\trecho}[2]{\lstinputlisting[firstline=#1,lastline=#2]{../src/biblioteca.maude}}
+\newcommand{\modulo}[1]{\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<8\baselineskip\newpage\fi\medskip\noindent\textbf{Módulo #1}\par\nopagebreak}
+
+\title{Especificação algébrica de um sistema de biblioteca em Maude}
+\author{\begin{tabular}{cc}
+  Carlos Alberto de Lima Neto & Eduardo Nestor Ferreira Marinho \\
+  Guilherme Augusto Pondofe Santana & Leandro Andrade de Araujo \\
+  Lucas Apolônio & Maria Fernanda Magalhaes Freitas
+\end{tabular}}
+\date{\small DIM0167 Estruturas Algébricas, UFRN. Prof. Valdigleis S. Costa}
+
+\begin{document}
+\maketitle
+
+\section{O sistema}
+
+Escolhemos especificar um sistema de biblioteca. Ele guarda um acervo de livros e um cadastro de usuários, e registra quem está com qual livro. Um usuário pode pegar vários livros ao mesmo tempo, mas cada livro tem um identificador único e só pode estar com uma pessoa.
+
+Tudo foi escrito em Maude 3.5.1~\cite{maude}, usando só sorts, operadores e equações. Para testar alguma coisa, pedimos ao Maude que reduza um termo. Como o estado de teste \m{lib0} tem cinco livros, o termo \m{totalLivros(addLivro(lib0, l6, "O chamado de Cthulhu"))} reduz a 6.
+
+As operações que mudam o estado são \m{addLivro}, \m{removerLivro}, \m{registrarUsuario}, \m{removerUsuario}, \m{emprestar} e \m{devolver}. Para consultar, temos \m{pertence?}, \m{disponivel?}, \m{possui?}, \m{totalLivros} e \m{qtdEmprestados}, além de outras que foram úteis nas regras e nos testes, como \m{qtdDisponiveis}, \m{qtdDe}, \m{livrosDe} e \m{buscar}.
+
+Nosso ponto de partida foi o exemplo de banco do professor, escrito em CafeOBJ. Dele vieram a organização em módulos e a ideia de que uma operação inválida devolve o mesmo estado, como acontece em \m{abrirConta}.
+
+\section{Como modelamos a biblioteca}
+
+\subsection{Livros, usuários e empréstimos}
+
+Um livro é um termo como \m{item(livro(1), "Dom Casmurro", disponivel)}, com identificador, título e status. Para identificar livros e usuários, criamos os sorts \m{IdLivro} e \m{IdUsuario}, com \m{livro(Nat)} e \m{usuario(Nat)}. Se fosse \m{Nat} direto nos dois, o livro 1 e o usuário 1 seriam o mesmo valor, e trocar os argumentos de \m{emprestar} passaria sem aviso. Com sorts separados, o Maude acusa o erro.
+
+A decisão que mais influenciou o resto foi onde guardar o empréstimo. Descartamos uma tabela separada de empréstimos e colocamos a informação no próprio livro: o status é \m{disponivel} ou \m{emprestado(U)}. Quando a Ana pega \emph{Dom Casmurro}, só o último campo do item muda. Como um item tem um único status, um livro nunca fica com dois donos, e também não existe uma segunda estrutura que possa ficar inconsistente com o acervo. Para saber o que um usuário está lendo, \m{livrosDe} filtra os itens com o status dele.
+
+Essa escolha também deixou a regra de contagem menos óbvia. \m{qtdDisponiveisA} e \m{qtdEmprestadosA} contam por equações separadas, então a soma dar o total é algo a ser provado (Lema~\ref{lema:contagem}).
+
+\subsection{Coleções como monóides}
+
+O acervo é uma lista de itens, que tratamos como um monóide $(\m{Acervo}, \cons, \m{nilA})$. Na assinatura, isso aparece nos atributos do operador:
+
+\begin{lstlisting}
+op nilA : -> Acervo [ctor] .
+op _;_ : Acervo Acervo -> Acervo [ctor assoc id: nilA] .
+\end{lstlisting}
+
+O atributo \m{assoc} declara a associatividade e \m{id: nilA} declara o elemento neutro. Para quaisquer acervos $a$, $b$ e $c$, valem
+\[
+(a \cons b) \cons c = a \cons (b \cons c) \qquad\text{e}\qquad \m{nilA} \cons a = a = a \cons \m{nilA}.
+\]
+Na prática, isso significa que o padrão \m{I ; A}, com \m{I} do sort \m{Item}, casa com qualquer acervo não vazio. \m{I} fica com o primeiro item e \m{A} com o resto, que é \m{nilA} se só houver um item. Por isso cada operador recursivo precisa de apenas duas equações, uma para \m{nilA} e outra para \m{I ; A}.
+
+A lista recursiva \m{Item Acervo} ficaria mais perto do exemplo do professor, mas esconderia o monóide. Com \m{assoc} e \m{id:}, a lei aparece na assinatura e inserir no fim é só escrever \m{A ; item(...)}. Também não usamos conjunto, que exigiria comutatividade, porque aí \m{I} poderia casar com qualquer item. O preço da lista é que dois acervos com os mesmos livros em ordens diferentes são termos diferentes, o que aparece depois na contagem de estados da Seção~\ref{sec:busca}.
+
+\m{Usuarios}, com \m{nilU} e \m{\_\&\_}, segue a mesma ideia. Como \m{IdUsuario < Usuarios}, conseguimos escrever \m{biblioteca(item(l1, "Dom Casmurro", disponivel), ana)}, sem \m{nilU}, para um estado com um único usuário.
+
+\subsection{Estado e regras}
+
+O estado global é \m{biblioteca(Acervo, Usuarios)}. A Tabela~\ref{tab:regras} mostra as regras que ele precisa respeitar e onde cada uma aparece. R1 a R7 são as obrigatórias da proposta da biblioteca, e E1 a E4 foram acrescentadas por nós.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Regras do sistema e onde cada uma é imposta.}\label{tab:regras}
+\begin{tabularx}{\textwidth}{@{}lL>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+& Regra & Onde é imposta \\
+\midrule
+R1 & Só se empresta livro que pertence ao acervo & \m{podeEmprestar?} \\
+R2 & Não se empresta livro já emprestado & \m{podeEmprestar?} \\
+R3 & A devolução torna o livro disponível & equação de \m{devolver} \\
+R4 & Só devolve quem está com o livro & \m{podeDevolver?} \\
+R5 & Só se remove livro disponível & \m{podeRemoverLivro?} \\
+R6 & O identificador de cada livro é único & \m{podeAddLivro?}, \m{idsUnicos?} \\
+R7 & Disponíveis mais emprestados é igual ao total & \m{contagemOk?} \\
+E1 & Um usuário não é registrado duas vezes & \m{podeRegistrar?}, \m{usuariosUnicos?} \\
+E2 & Usuário com livros não pode ser removido & \m{podeRemoverUsuario?} \\
+E3 & Só usuário registrado recebe empréstimo & \m{podeEmprestar?}, \m{donosRegistrados?} \\
+E4 & Cada usuário tem no máximo 3 empréstimos & \m{podeEmprestar?}, \m{limiteEmprestimos} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+E1 é necessária porque \m{removerU} tira só a primeira ocorrência, e com uma duplicata o usuário removido continuaria no cadastro. E2 e E3 evitam um livro emprestado a alguém que não existe. E4 foi um jeito de ter uma regra numérica. O valor 3 é arbitrário e fica em \m{limiteEmprestimos}, então é fácil de trocar.
+
+Deixamos de fora datas, prazos e multas, reservas, renovação, autores e ISBN, histórico de empréstimos, perfis de usuário e concorrência. Dois exemplares do mesmo título são dois livros, cada um com seu identificador.
+
+\section{Assinatura}
+
+São nove sorts nossos, além de \m{Nat}, \m{String} e \m{Bool}, que vêm do Maude. Eles estão distribuídos em cinco módulos funcionais. \m{LIVRO-USUARIO} importa \m{NAT} e \m{STRING}, \m{ACERVO} e \m{USUARIOS} importam \m{LIVRO-USUARIO}, \m{BIBLIOTECA} importa esses dois e \m{DIAGNOSTICO} importa \m{BIBLIOTECA}. É a mesma ideia de \m{CLIENTE} e \m{CONTA} abaixo de \m{BANCO} no exemplo do professor.
+
+Além de \m{IdUsuario < Usuarios}, temos \m{Item < Acervo}, que faz de um item sozinho um acervo de um elemento, e \m{Item < ItemOuErro}. Este último serve para a busca: \m{buscar} devolve o item ou a constante \m{livroInexistente}, do mesmo jeito que \m{ContaOuErro} e \m{contaInexistente} no banco.
+
+Os construtores são os operadores marcados com \m{[ctor]}. Os demais são definidos, ou seja, têm equações que os reduzem a construtores. As declarações abaixo vêm direto do arquivo \m{src/biblioteca.maude} e mostram a aridade de cada operador.
+
+\modulo{LIVRO-USUARIO}
+Os dados básicos. Os quatro últimos operadores são auxiliares sobre um item.
+\trecho{9}{20}
+
+\modulo{ACERVO}
+A lista de itens e as operações sobre ela.
+\trecho{40}{59}
+
+\modulo{USUARIOS}
+O cadastro, que é uma lista de identificadores.
+\trecho{114}{123}
+
+\modulo{BIBLIOTECA}
+O estado, com as consultas, as guardas, as operações e os invariantes.
+\trecho{145}{186}
+
+\modulo{DIAGNOSTICO}
+Um resultado para cada tipo de erro e uma versão de cada operação que diz qual deles ocorreu.
+\trecho{276}{294}
+
+\section{Variáveis e equações}\label{sec:equacoes}
+
+As variáveis são declaradas com seus sorts no começo das equações de cada módulo. Quase toda consulta sobre o acervo tem a mesma forma: uma equação para \m{nilA} e outra para \m{I ; A}. Em \m{existeA?}, por exemplo, a lista vazia dá \m{false}, e a não vazia olha o primeiro item e continua no resto.
+
+Quando o elemento procurado não existe, a recursão chega a \m{nilA}. Nesse ponto, \m{existeA?} dá \m{false} e \m{buscarA} dá \m{livroInexistente}, enquanto \m{removerA} e \m{definirStatus} devolvem a lista como estava. As operações de \m{BIBLIOTECA} seguem sempre o mesmo molde: \m{if podeX?(...) then novo estado else mesmo estado fi}. Nos testes de fronteira, removemos o único livro do acervo ([33]), removemos o primeiro, o do meio e o último ([34]) e tentamos um empréstimo com o usuário já no limite ([49]).
+
+\modulo{LIVRO-USUARIO}
+\trecho{22}{34}
+
+\modulo{ACERVO}
+\trecho{61}{108}
+
+\modulo{USUARIOS}
+\trecho{125}{138}
+
+\modulo{BIBLIOTECA}
+\trecho{188}{269}
+
+\modulo{DIAGNOSTICO}
+\trecho{296}{322}
+
+\section{Operações inválidas}\label{sec:invalidas}
+
+Se alguém tenta fazer algo proibido, o estado não muda. No estado \m{lib1}, a Ana está com \emph{Dom Casmurro}, então \m{emprestar(lib1, l1, bruno)} reduz ao próprio \m{lib1}. Consideramos devolver um erro no lugar do estado, mas assim o estado se perderia.
+
+O problema de só manter o estado é não saber o que deu errado. Para isso existe o módulo \m{DIAGNOSTICO}: \m{diagEmprestar(lib1, l1, bruno)} reduz a \m{errLivroJaEmprestado}. A Tabela~\ref{tab:invalidas} lista os casos que tratamos, com os números dos testes de \m{src/demo-biblioteca.maude}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Situações inválidas. O estado fica inalterado de I1 a I10.}\label{tab:invalidas}
+\begin{tabularx}{\textwidth}{@{}lLl>{\raggedright\arraybackslash}p{4.9cm}l@{}}
+\toprule
+& Situação & Regra & Resultado de \m{diagX} & Testes \\
+\midrule
+I1 & Emprestar livro inexistente & R1 & \m{errLivroInexistente} & [36], [54] \\
+I2 & Emprestar livro já emprestado & R2 & \m{errLivroJaEmprestado} & [37], [38], [55] \\
+I3 & Devolver livro não emprestado & R4 & \m{errNaoEmprestadoAoUsuario} & [39] \\
+I4 & Devolver livro de outro usuário & R4 & \m{errNaoEmprestadoAoUsuario} & [40], [59] \\
+I5 & Remover livro emprestado ou inexistente & R5 & \m{errLivroEmprestado}, \m{errLivroInexistente} & [41], [42], [60] \\
+I6 & Adicionar identificador repetido & R6 & \m{errIdRepetido} & [43], [44], [61] \\
+I7 & Registrar usuário repetido & E1 & \m{errUsuarioRepetido} & [45], [62] \\
+I8 & Emprestar a usuário não registrado & E3 & \m{errUsuarioInexistente} & [46], [56] \\
+I9 & Remover usuário com livros ou inexistente & E2 & \m{errUsuarioComLivros}, \m{errUsuarioInexistente} & [47], [48], [63] \\
+I10 & Exceder o limite de empréstimos & E4 & \m{errLimiteExcedido} & [49], [57] \\
+I11 & Buscar livro inexistente & & \m{buscar} devolve \m{livroInexistente} & [18] \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+As operações nunca geram um estado inconsistente, mas o construtor \m{biblioteca} deixa montar um à mão, como \m{ruim1}, que tem dois livros com o mesmo identificador. Para esses casos, \m{invariante?} devolve \m{false} (testes [71] a [74]).
+
+\section{O que os recursos do Maude significam}
+
+Um \m{fmod} é uma teoria equacional, e sua semântica é a álgebra inicial $T_{\Sigma/E}$: dois termos fechados denotam o mesmo elemento quando a igualdade entre eles segue das equações e dos axiomas. O \m{protecting} importa um módulo sem acrescentar valores aos sorts dele nem identificar valores diferentes. Um \m{subsort} corresponde a uma inclusão entre os conjuntos que interpretam os sorts, e \m{[ctor]} só marca quais termos são os valores canônicos, sem alterar a semântica.
+
+Os atributos \m{assoc} e \m{id:} são axiomas, e o casamento de padrões é feito módulo esses axiomas. É por isso que um item sozinho casa com \m{I ; A}. Cada \m{eq} é usada da esquerda para a direita, e \m{if\_then\_else\_fi} é definido pelas equações \m{if true then a else b fi = a} e \m{if false then a else b fi = b}. Usamos esse \m{if} como no exemplo do professor. Como os padrões das equações são disjuntos, não precisamos de \m{ceq} nem de \m{owise}. Já \m{==} e \m{=/=} comparam as formas normais de dois termos.
+
+Em \m{verificacao.maude} aparecem \m{mod} e \m{rl}. Uma regra \m{rl} representa uma transição entre estados, e \m{search} percorre em largura os estados alcançáveis por essas regras. A especificação em si continua só com equações.
+
+Um detalhe que encontramos na prática é que uma linha começando com \m{*** (} abre um comentário de bloco, mesmo com o espaço, e quebra a leitura do arquivo. Por isso os testes da demonstração são numerados como \m{*** [n]}.
+
+O código está em \url{https://github.com/leandroaa01/work-EA-system-library}, e os logs das execuções, em \m{docs/execucao/}. Para rodar:
+
+\begin{lstlisting}[language={},basicstyle=\ttfamily\small,frame=none]
+cd src
+maude -no-banner demo-biblioteca.maude < /dev/null
+maude -no-banner verificacao.maude < /dev/null
+\end{lstlisting}
+
+\section{Testes}
+
+\subsection{Os estados usados}
+
+O estado \m{lib0} tem quatro usuários (Ana, Bruno, Carla e Davi) e cinco livros disponíveis, de \m{l1} a \m{l5}. O \m{lib1} continua essa história: entra \emph{O chamado de Cthulhu} (\m{l6}), Ana pega \m{l1}, \m{l2} e \m{l4}, Bruno pega e devolve \m{l3}, e depois Carla pega \m{l3}. No fim são 6 livros, 4 deles emprestados, e Ana está no limite. Também usamos \m{pequena}, com um livro e um usuário, e os estados inválidos \m{ruim1}, \m{ruim2} e \m{ruim3}. O usuário \m{fantasma} nunca é registrado, e o livro \m{l7} nunca entra no acervo.
+
+\subsection{Resultados}
+
+São 75 termos numerados: 17 consultas básicas e de fronteira, 5 de busca, 4 de inserção, 9 operações compostas, 15 situações inválidas, 1 caso válido de contraste, 13 de guardas e diagnóstico e 11 de contagem e invariantes. A Tabela~\ref{tab:testes} traz uma parte deles, com a saída registrada no log.
+
+No começo, um script em Python comparava a saída do Maude com o valor esperado de cada teste. Depois passamos essa conferência para o próprio Maude, no módulo \m{CONFERENCIA}: cada termo virou uma equação que o compara com o esperado, e \m{todos?}, que junta as 75 comparações, reduz a \m{true}. Assim, basta o Maude para reproduzir tudo.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Alguns dos termos de teste e seus resultados.}\label{tab:testes}
+\begin{tabularx}{\textwidth}{@{}lLll@{}}
+\toprule
+Teste & Termo & Resultado & Verifica \\
+\midrule
+{[1]} & \m{totalLivros(lib0)} & \m{5} & consulta \\
+{[4]} & \m{pertence?(lib0, l6)} & \m{false} & consulta \\
+{[9]} & \m{qtdEmprestados(lib1)} & \m{4} & consulta \\
+{[13]} & \m{possui?(lib1, carla, l3)} & \m{true} & consulta \\
+{[16]} & \m{totalLivros(bibliotecaVazia)} & \m{0} & vazio \\
+{[18]} & \m{buscar(lib0, l7)} & \m{livroInexistente} & erro \\
+{[21]} & \m{qtdDe(lib1, ana)} & \m{3} & vários livros \\
+{[23]} & \m{totalLivros(addLivro(lib0, l6, "O chamado de Cthulhu"))} & \m{6} & inserção \\
+{[25]} & \m{totalLivros(addLivro(bibliotecaVazia, l6, "O chamado de Cthulhu")) == totalLivros(bibliotecaVazia) + 1} & \m{true} & P1 \\
+{[27]} & \m{totalLivros(removerLivro(\allowbreak devolver(emprestar(lib0, l5, davi), l5, davi), l5))} & \m{4} & composta \\
+{[29]} & \m{disponivel?(emprestar(lib0, l1, ana), l1)} & \m{false} & R3 \\
+{[30]} & \m{disponivel?(devolver(emprestar(lib0, l1, ana), l1, ana), l1)} & \m{true} & R3 \\
+{[31]} & \m{devolver(emprestar(lib0, l1, ana), l1, ana) == lib0} & \m{true} & P2 \\
+{[33]} & \m{removerLivro(pequena, l1) == biblioteca(nilA, ana)} & \m{true} & fronteira \\
+{[36]} & \m{emprestar(lib0, l7, ana) == lib0} & \m{true} & R1 \\
+{[37]} & \m{emprestar(lib1, l1, bruno) == lib1} & \m{true} & R2 \\
+{[40]} & \m{devolver(lib1, l1, bruno) == lib1} & \m{true} & R4 \\
+{[41]} & \m{removerLivro(lib1, l1) == lib1} & \m{true} & R5 \\
+{[43]} & \m{addLivro(lib0, l1, "Outro titulo") == lib0} & \m{true} & R6 \\
+{[49]} & \m{emprestar(lib1, l5, ana) == lib1} & \m{true} & E4 \\
+{[51]} & \m{qtdEmprestados(emprestar(lib1, l5, bruno))} & \m{5} & contraste \\
+{[55]} & \m{diagEmprestar(lib1, l1, bruno)} & \m{errLivroJaEmprestado} & R2 \\
+{[66]} & \m{qtdDisponiveis(lib1) + qtdEmprestados(lib1) == totalLivros(lib1)} & \m{true} & R7 \\
+{[71]} & \m{idsUnicos?(ruim1)} & \m{false} & R6 \\
+{[73]} & \m{donosRegistrados?(ruim2)} & \m{false} & E3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Uma redução passo a passo}
+
+Para acompanhar a reescrita, ligamos \m{set trace on} e pedimos o total de livros depois de inserir \emph{O chamado de Cthulhu} em uma biblioteca com um livro e um usuário. Abaixo está o caminho até o resultado, com as equações de \m{Bool} e as somas resumidas. Usamos estas abreviações:
+
+\begin{lstlisting}[language={},frame=none]
+B  = biblioteca(i1, usuario(1))
+i1 = item(livro(1), "Dom Casmurro", disponivel)
+i6 = item(livro(6), "O chamado de Cthulhu", disponivel)
+\end{lstlisting}
+
+\begin{lstlisting}[language={}]
+addLivro(B, livro(6), "O chamado de Cthulhu")
+  ---> if podeAddLivro?(B, livro(6)) then biblioteca(i1 ; i6, usuario(1)) else B fi
+podeAddLivro?(B, livro(6))
+  ---> not pertence?(B, livro(6))
+pertence?(B, livro(6))
+  ---> existeA?(i1, livro(6))
+existeA?(i1, livro(6))
+  ---> existeA?(nilA, livro(6)) or getId(i1) == livro(6)
+existeA?(nilA, livro(6))
+  ---> false
+getId(i1) == livro(6)
+  ---> livro(1) == livro(6)
+  ---> false
+false or false
+  ---> false
+not false
+  ---> true
+if true then biblioteca(i1 ; i6, usuario(1)) else B fi
+  ---> biblioteca(i1 ; i6, usuario(1))
+totalLivros(biblioteca(i1 ; i6, usuario(1)))
+  ---> totalA(i1 ; i6)
+  ---> 1 + totalA(i6)
+  ---> 1 + (1 + totalA(nilA))
+  ---> 1 + (1 + 0)
+  ---> 2
+\end{lstlisting}
+
+Ao todo são 20 reescritas até chegar a \m{2}. Na quarta transformação dá para ver o monóide em ação: \m{i1} está sozinho e casa com \m{I ; A} tomando \m{A = nilA}. O log traz outras duas reduções completas. \m{contagemOk?} em um estado com um empréstimo chega a \m{true} em 14 reescritas, e \m{emprestar} com um livro inexistente cai no ramo \m{else} e devolve o estado original em 37.
+
+\section{Busca em todos os estados}\label{sec:busca}
+
+Os 75 termos só cobrem os casos em que pensamos, então também exploramos todos os estados alcançáveis de um sistema pequeno. No arquivo \m{verificacao.maude}, o módulo \m{DINAMICA} declara 28 regras \m{rl}, uma para cada operação aplicada aos livros de 1 a 4 e aos usuários 1 e 2, com títulos fixos. A busca parte de \m{bibliotecaVazia}. Operações inválidas não mudam o estado, então ela só avança pelas válidas. O espaço é finito porque R6 e E1 impedem repetições, e dá 6613 estados, contando separadamente os que têm os mesmos livros em ordens diferentes.
+
+Essa verificação substituiu um script de testes aleatórios em Python que usávamos antes. A Tabela~\ref{tab:busca} mostra os resultados.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Resultado das buscas a partir de \m{bibliotecaVazia}.}\label{tab:busca}
+\begin{tabularx}{\textwidth}{@{}lLl@{}}
+\toprule
+& Procura um estado em que & Resultado \\
+\midrule
+V1 & \m{invariante?} não vale & nenhum, em 6613 estados \\
+V2 & guarda, diagnóstico e efeito discordam, ou P2 ou R3 falham & nenhum, em 6613 estados \\
+V3 & o usuário 1 tem 3 livros & encontrado no estado 1421 \\
+V4 & \m{diagEmprestar} dá \m{errLimiteExcedido} & encontrado no estado 2701 \\
+V5 & \m{diagEmprestar} dá \m{errLivroJaEmprestado} & encontrado no estado 44 \\
+V6 & \m{diagRemoverUsuario} dá \m{errUsuarioComLivros} & encontrado no estado 42 \\
+V7 & os 4 livros estão emprestados & encontrado no estado 5941 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+V1 e V2 são as buscas que queríamos ver sem solução. Elas usam \m{=/= true}, que também acusaria um termo que não chegasse a um construtor. Em V2 comparamos \m{podeX?}, \m{diagX == ok} e a mudança de estado em todos os pares de livro 1 a 5 e usuário 1 a 3, incluindo o livro e o usuário que nunca existem.
+
+Um ``No solution'' pode enganar, porque a busca poderia estar vazia por algum erro nosso. Por isso incluímos V3 a V7, que precisam encontrar solução e mostram que a busca chega aos estados em que as recusas acontecem.
+
+\section{Propriedades}
+
+Propriedades com variável livre não reduzem até um valor no Maude, porque as guardas dependem da forma do estado. Por isso fizemos as provas à mão, por indução sobre o acervo, usando que todo acervo canônico é \m{nilA} ou \m{I ; A}. Os testes e as buscas conferem casos concretos. Abaixo, $B = \m{biblioteca}(A, \m{Us})$.
+
+\begin{lema}\label{lema:total}
+$\m{totalA}(A \cons C) = \m{totalA}(A) + \m{totalA}(C)$.
+\end{lema}
+\begin{proof}
+Para $A = \m{nilA}$, a identidade dá $\m{totalA}(C) = 0 + \m{totalA}(C)$. Para $A = I \cons A'$, temos $\m{totalA}(I \cons A' \cons C) = 1 + \m{totalA}(A' \cons C)$, que pela hipótese de indução é $1 + \m{totalA}(A') + \m{totalA}(C) = \m{totalA}(A) + \m{totalA}(C)$.
+\end{proof}
+
+\begin{propriedade}[inserir aumenta o total em 1]
+Se $L$ não está em $A$, então
+\[
+\m{totalLivros}(\m{addLivro}(B, L, T)) = \m{totalLivros}(B) + 1.
+\]
+\end{propriedade}
+\begin{proof}
+A guarda é verdadeira, e o acervo novo é $A \cons \m{item}(L, T, \m{disponivel})$. Pelo Lema~\ref{lema:total}, seu total é $\m{totalA}(A) + 1$. Os testes [24] a [26] conferem isso em \m{lib0}, \m{bibliotecaVazia} e \m{lib1}.
+\end{proof}
+
+\begin{lema}\label{lema:posse}
+$\m{possuiA?}(\m{definirStatus}(A, L, \m{emprestado}(U)), U, L) = \m{existeA?}(A, L)$.
+\end{lema}
+\begin{proof}
+Se $A = \m{nilA}$, os dois lados são \m{false}. Se $A = I \cons A'$ e $\m{getId}(I) = L$, o item passa a ter status \m{emprestado(U)} e os dois lados são \m{true}. Caso contrário, os dois lados se reduzem aos termos correspondentes sobre $A'$, e vale a hipótese de indução.
+\end{proof}
+
+\begin{lema}\label{lema:status}
+Vale $\m{definirStatus}(\m{definirStatus}(A, L, S_1), L, S_2) = \m{definirStatus}(A, L, S_2)$. Além disso, $\m{definirStatus}(A, L, S) = A$ se o primeiro item de $A$ com identificador $L$ já tem status $S$.
+\end{lema}
+\begin{proof}
+As duas partes saem por indução em $A$, porque \m{definirStatus} só altera o primeiro item com identificador $L$ e mantém os demais.
+\end{proof}
+
+\begin{propriedade}[devolver desfaz emprestar]
+Se $\m{podeEmprestar?}(B, L, U)$, então
+\[
+\m{devolver}(\m{emprestar}(B, L, U), L, U) = B.
+\]
+\end{propriedade}
+\begin{proof}
+Seja $A_1 = \m{definirStatus}(A, L, \m{emprestado}(U))$ o acervo depois do empréstimo. Pelo Lema~\ref{lema:posse}, \m{podeDevolver?} é verdadeira, e o acervo final é $\m{definirStatus}(A_1, L, \m{disponivel})$. Pelo Lema~\ref{lema:status}, ele é igual a $\m{definirStatus}(A, L, \m{disponivel})$, que é $A$, já que $L$ estava disponível. Em particular, o livro volta a ficar disponível, que é a regra R3. O teste [31] e a busca V2 conferem a propriedade.
+\end{proof}
+
+\begin{propriedade}[operação inválida não muda o estado]
+Para toda operação que muda o estado, se a guarda é falsa, o resultado é $B$. Em particular, $\m{emprestar}(\m{emprestar}(B, L, U), L, U) = \m{emprestar}(B, L, U)$.
+\end{propriedade}
+\begin{proof}
+Cada uma dessas operações é um \m{if} cujo ramo \m{else} é $B$, e \m{if false then a else b fi} reduz a \m{b}. Na segunda parte, se a guarda do primeiro empréstimo é falsa, as duas chamadas devolvem $B$. Se é verdadeira, o Lema~\ref{lema:posse} mostra que $L$ passa a estar emprestado, e a segunda chamada cai no ramo \m{else}.
+\end{proof}
+
+\begin{lema}\label{lema:contagem}
+Para todo acervo $A$, $\m{qtdDisponiveisA}(A) + \m{qtdEmprestadosA}(A) = \m{totalA}(A)$.
+\end{lema}
+\begin{proof}
+A base é $0 + 0 = 0$. No passo, $A = \m{item}(L, T, S) \cons A'$, e \m{Status} tem dois construtores. Com \m{disponivel}, a primeira parcela ganha 1, e com \m{emprestado(U)}, a segunda. Nos dois casos o total também aumenta em 1, e a hipótese de indução sobre $A'$ conclui.
+\end{proof}
+
+\begin{propriedade}[o invariante é preservado]
+R7 vale em todo estado, pelo Lema~\ref{lema:contagem}, até nos montados à mão ([75]). Para as outras partes de \m{invariante?}, argumentamos por casos, de maneira informal. Em \m{addLivro}, a guarda garante identificador novo (P5). Em \m{removerLivro}, retirar um item não cria repetição, e o item removido não tinha dono. Em \m{registrarUsuario}, a guarda garante usuário novo. Em \m{removerUsuario}, a guarda exige \m{qtdDe} igual a zero, então nenhum item aponta para o usuário. Em \m{emprestar}, os identificadores não mudam e o novo dono é registrado, e em \m{devolver} o item apenas deixa de ter dono. A busca V1 confirma o argumento com 4 livros e 2 usuários.
+\end{propriedade}
+
+\begin{lema}\label{lema:unicos}
+$\m{idsUnicosA?}(A \cons I) = \m{idsUnicosA?}(A) \wedge \neg\,\m{existeA?}(A, \m{getId}(I))$.
+\end{lema}
+\begin{proof}
+Se $A = \m{nilA}$, os dois lados são \m{true}. Se $A = I' \cons A'$, usamos a equação de \m{idsUnicosA?} e a igualdade $\m{existeA?}(A' \cons I, x) = \m{existeA?}(A', x) \vee \m{getId}(I) = x$, também obtida por indução. Com a hipótese de indução sobre $A'$, os dois lados se reduzem à mesma conjunção.
+\end{proof}
+
+\begin{propriedade}[inserir mantém identificadores únicos]
+Se $\m{idsUnicos?}(B)$ e $\m{podeAddLivro?}(B, L)$, então $\m{idsUnicos?}(\m{addLivro}(B, L, T))$.
+\end{propriedade}
+\begin{proof}
+A guarda dá que $L$ não está em $A$, e o Lema~\ref{lema:unicos} conclui.
+\end{proof}
+
+\section{Avaliação do resultado}
+
+Para o que nos propusemos a modelar, a especificação se comportou como esperado. Cada operação citada na Seção~1 tem seu operador, cada regra da Tabela~\ref{tab:regras} tem uma guarda, equação ou invariante, os 75 termos deram os valores esperados e a busca em 6613 estados não encontrou violação. As propriedades P1 a P5 cobrem a contagem depois da inserção, a relação entre empréstimo e devolução, as operações inválidas e os invariantes.
+
+Os sorts e operadores saíram bastante ligados a essas regras. Os operadores de \m{ACERVO} e \m{USUARIOS} trabalham nas listas, e os de \m{BIBLIOTECA} abrem o estado e delegam a eles. Preferimos escrever as guardas como operadores próprios, sem deixar condições soltas nas equações, porque assim cada pré-condição tem nome e pode ser testada sozinha. O ponto fraco é que \m{podeX?} e \m{diagX} são escritos separadamente e poderiam discordar, e foi por isso que criamos a busca V2.
+
+No tratamento das operações inválidas, o erro é um valor da álgebra, devolvido por \m{diagX} ou \m{buscar}, e toda operação continua definida para qualquer estado. O que a assinatura aceita mas nenhuma operação produz, como um acervo com identificador repetido, fica a cargo de \m{invariante?}. Duas decisões poderiam ter sido outras: o limite de 3 empréstimos e considerar inválido um novo empréstimo ao usuário que já está com o livro. Do sistema real, o que mais falta é o que depende de tempo, como prazos, multas e reservas.
+
+A verificação também tem limites. A busca só cobre 4 livros e 2 usuários, e as provas foram feitas em papel. Não verificamos confluência, terminação nem suficiente completude com ferramenta, embora a comparação com \m{==} dependa das duas primeiras. Temos só indícios: a recursão sempre avança para uma lista menor, os operadores têm equações para cada forma de construtor, e as buscas V1 e V2, com \m{=/= true}, não encontraram termo sem forma canônica.
+
+\begin{thebibliography}{9}
+\bibitem{maude} M.~Clavel, F.~Durán, S.~Eker, P.~Lincoln, N.~Martí-Oliet, J.~Meseguer e C.~Talcott. \emph{All About Maude: A High-Performance Logical Framework}. LNCS 4350, Springer, 2007.
+\end{thebibliography}
+
+\end{document}
