@@ -1,0 +1,685 @@
+% Slides: Especificação algébrica de um sistema de biblioteca em Maude
+%
+% Compilar (precisa de pdflatex; usa só pacotes padrão do TeX Live):
+%   pdflatex apresentacao-biblioteca.tex      (rode duas vezes se mudar o número de slides)
+%
+% Versão com as notas do apresentador (uma página de notas após cada slide):
+%   pdflatex -jobname=apresentacao-biblioteca-notas "\def\comnotas{1}\input{apresentacao-biblioteca.tex}"
+
+\PassOptionsToPackage{table}{xcolor}
+\documentclass[aspectratio=169,t,11pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage[lining]{carlito}
+\usepackage[scaled=0.92]{inconsolata}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+
+% ---------- cores ----------
+\definecolor{navy}{HTML}{1B2A41}
+\definecolor{acc}{HTML}{1F8A70}
+\definecolor{blu}{HTML}{2F5D9B}
+\definecolor{org}{HTML}{E07A1F}
+\definecolor{light}{HTML}{F1F5F9}
+\definecolor{cream}{HTML}{FDF0E2}
+\definecolor{ink}{HTML}{222B36}
+\definecolor{gry}{HTML}{5B6573}
+\definecolor{codebg}{HTML}{1E2430}
+\definecolor{codeink}{HTML}{E6EDF3}
+\definecolor{amber}{HTML}{FFA657}
+\definecolor{mint}{HTML}{56D3B0}
+\definecolor{cmt}{HTML}{8B98A9}
+
+% ---------- aparência ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=1cm,text margin right=1cm}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{itemize item}{fg=acc}
+\setbeamercolor{itemize subitem}{fg=acc}
+\setbeamercolor{headline}{bg=navy}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{frametitle}{\vspace*{-0.55cm}}
+\providecommand{\insertframetitle}{}
+\setbeamertemplate{headline}{%
+  \vbox{%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=1.1cm,dp=.35cm,leftskip=1cm]{headline}
+      {\fontsize{17}{20}\selectfont\bfseries\color{white}\insertframetitle}
+    \end{beamercolorbox}%
+    \nointerlineskip
+    \hbox{\color{acc}\rule{\paperwidth}{2.5pt}}}}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox to\paperwidth{%
+    \hspace{1cm}{\color{gry}\scriptsize Especificação algébrica de um sistema de biblioteca em Maude}%
+    \hfill{\color{gry}\scriptsize\insertframenumber}\hspace{1cm}}%
+  \vskip5pt}
+
+\ifdefined\comnotas
+  \setbeameroption{show notes}
+\fi
+\setbeamertemplate{note page}[plain]
+\newcommand{\nota}[1]{\note{\textbf{Slide \insertframenumber: \insertframetitle}\par\medskip #1}}
+
+% ---------- código ----------
+\lstdefinelanguage{Maude}{
+  morekeywords={fmod,endfm,protecting,sorts,sort,subsort,subsorts,op,ops,var,vars,eq,
+    if,then,else,fi,load,reduce,select,search,ctor,assoc,id,rl,ceq,owise},
+  morecomment=[l]{***},
+  morestring=[b]",
+  sensitive=true}
+\lstset{literate=
+  {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+  {ã}{{\~a}}1 {õ}{{\~o}}1 {ç}{{\c c}}1 {â}{{\^a}}1 {ê}{{\^e}}1 {ô}{{\^o}}1 {à}{{\`a}}1}
+\lstdefinestyle{maude}{
+  language=Maude,
+  basicstyle=\ttfamily\footnotesize\color{codeink},
+  keywordstyle=\color{amber},
+  commentstyle=\color{cmt}\itshape,
+  stringstyle=\color{mint},
+  showstringspaces=false,
+  keepspaces=true,
+  columns=fullflexible,
+  breaklines=true,
+  upquote=true}
+\lstdefinestyle{ic}{
+  language=Maude,
+  basicstyle=\ttfamily\color{blu},
+  keywordstyle=\color{blu},
+  commentstyle=\color{blu},
+  stringstyle=\color{blu},
+  showstringspaces=false,
+  keepspaces=true,
+  breaklines=true}
+\newcommand{\ic}{\lstinline[style=ic]}
+
+\newtcblisting{codigo}[1][]{%
+  enhanced,listing only,colback=codebg,colframe=codebg,boxrule=0pt,arc=3pt,
+  left=6pt,right=6pt,boxsep=1pt,top=3pt,bottom=1pt,listing options={style=maude},#1}
+
+\newtcolorbox{cx}[1][acc]{%
+  enhanced,colback=light,colframe=light,boxrule=0pt,arc=0pt,
+  borderline west={3pt}{0pt}{#1},left=7pt,right=5pt,top=3pt,bottom=3pt,fontupper=\small}
+
+% ---------- tabelas ----------
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{white}{light}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newenvironment{itens}{\begin{itemize}\setlength\itemsep{1pt}\setlength\topsep{0pt}\setlength\parsep{0pt}\setlength\partopsep{0pt}\setlength\parskip{0pt}}{\end{itemize}}
+\newcommand{\cab}[1]{\textcolor{white}{\bfseries #1}}
+\newcommand{\hdr}{\rowcolor{navy}}
+\newcommand{\sm}[1]{\textcolor{gry}{#1}}
+
+\newcommand{\stat}[3]{%
+    \begin{tcolorbox}[enhanced,colback=light,colframe=light,boxrule=0pt,arc=3pt,
+        borderline north={3pt}{0pt}{acc},before upper=\centering,top=4pt,bottom=4pt]
+      {\fontsize{28}{30}\selectfont\bfseries\color{acc}#1}\\[1pt]
+      {\small\bfseries #2}\\[1pt]
+      {\scriptsize\color{gry}#3\par}
+    \end{tcolorbox}}
+
+\begin{document}
+
+% =====================================================================
+% 1. Título
+% =====================================================================
+{\setbeamercolor{background canvas}{bg=navy}
+\begin{frame}[plain]
+  \vspace*{1.6cm}
+  \begin{center}
+    {\color{white}\fontsize{25}{30}\selectfont\bfseries Uso das Estruturas Algébricas para a\\Especificação de Sistemas\par}
+    \vspace{3mm}
+    {\color{acc}\rule{3cm}{3pt}}\par
+    \vspace{3mm}
+    {\color{mint}\fontsize{20}{24}\selectfont Implementação em Maude\par}
+    \vspace{8mm}
+    {\color{codeink}\normalsize
+      Carlos Alberto de Lima Neto \;$\cdot$\; Eduardo Nestor Ferreira Marinho\\
+      Guilherme Augusto Pondofe Santana \;$\cdot$\; Leandro Andrade de Araujo\\
+      Lucas Apolônio \;$\cdot$\; Maria Fernanda Magalhaes Freitas\par}
+    \vspace{6mm}
+    {\color{cmt}\small UFRN \;$\cdot$\; Estruturas Algébricas \;$\cdot$\; 2026\par}
+  \end{center}
+  \nota{Apresentar o grupo e o tema: especificação algébrica de um sistema de biblioteca (Proposta 1) em Maude. Dizer que o foco é a especificação (assinatura mais equações), não um sistema computacional completo.}
+\end{frame}}
+
+% =====================================================================
+% 2. Objetivo
+% =====================================================================
+\begin{frame}{Objetivo: do problema informal às propriedades}
+  \vspace*{3mm}
+  \centering
+  \begin{tikzpicture}[
+      st/.style={draw=none,fill=blu,text=white,font=\scriptsize\bfseries,minimum width=2.0cm,
+                 minimum height=0.8cm,align=center,rounded corners=2pt},
+      ar/.style={-{Stealth[length=2.2mm]},thick,color=gry}]
+    \node[st] (a) {Descrição\\informal};
+    \node[st,right=0.3cm of a] (b) {Abstração};
+    \node[st,right=0.3cm of b] (c) {Assinatura};
+    \node[st,right=0.3cm of c] (d) {Equações};
+    \node[st,right=0.3cm of d] (e) {Termos};
+    \node[st,right=0.3cm of e] (f) {Propriedades};
+    \foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} \draw[ar] (\x) -- (\y);
+  \end{tikzpicture}
+
+  \vspace{2.5mm}
+  \begin{cx}[org]
+    \textbf{Pergunta central:} quais são os objetos do sistema, quais operações podem ser feitas sobre eles
+    e quais leis descrevem o comportamento dessas operações?
+  \end{cx}
+
+  \vspace{2.5mm}
+  \begin{columns}[T]
+    \begin{column}{0.31\textwidth}
+      \begin{cx}\centering\textbf{Objetos}\\[-1pt]$\downarrow$\\[-1pt]\ic!sorts!\\[2pt]\scriptsize livro, usuário, acervo, biblioteca\end{cx}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{cx}\centering\textbf{Operações}\\[-1pt]$\downarrow$\\[-1pt]\ic!operadores!\\[2pt]\scriptsize as 11 funcionalidades, mais guardas e consultas\end{cx}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{cx}\centering\textbf{Leis}\\[-1pt]$\downarrow$\\[-1pt]\ic!equações!\\[2pt]\scriptsize regras R1--R7 e extras E1--E4\end{cx}
+    \end{column}
+  \end{columns}
+
+  \vspace{2.5mm}
+  {\small\textbf{Escolha:} Proposta 1 --- Sistema de Biblioteca. \quad \textbf{Linguagem:} Maude 3.5.1.}
+  \nota{O trabalho pede especificar, não implementar. O comportamento do sistema é definido só pela assinatura e pelas equações. Percorremos a cadeia inteira: descrição informal, abstração, assinatura, equações, termos (execução por reescrita) e propriedades. A pergunta central tem três partes: objetos, operações e leis; cada uma virou um elemento da especificação (sorts, operadores, equações).}
+\end{frame}
+
+% =====================================================================
+% 3. Abstração
+% =====================================================================
+\begin{frame}[fragile]{Abstração: o que modelamos}
+  \vspace*{3mm}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}>{\bfseries}L{1.7cm}L{4.4cm}@{}}
+        \hdr \cab{Entidade} & \cab{Representação}\\
+        Livro & \ic!item(id, título, status)!\\
+        Usuário & \ic!usuario(Nat)!\\
+        Status & \ic!disponivel | emprestado(U)!\\
+        Acervo & lista de itens\\
+        Biblioteca & \ic!biblioteca(Acervo, Usuarios)!\\
+      \end{tabular}
+
+      \vspace{4mm}
+      \begin{cx}[org]\small
+        \textbf{Ignorado de propósito}\\
+        datas, multas, reservas, renovação, múltiplos exemplares por título, concorrência
+      \end{cx}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}>{\bfseries}L{0.6cm}L{3.0cm}L{2.9cm}@{}}
+        \hdr \cab{Fn} & \cab{Funcionalidade} & \cab{Operador}\\
+        F1 & Adicionar livro & \ic!addLivro!\\
+        F2 & Remover livro & \ic!removerLivro!\\
+        F3 & Registrar usuário & \ic!registrarUsuario!\\
+        F4 & Remover usuário & \ic!removerUsuario!\\
+        F5 & Emprestar & \ic!emprestar!\\
+        F6 & Devolver & \ic!devolver!\\
+        F7 & Livro no acervo? & \ic!pertence?!\\
+        F8 & Livro disponível? & \ic!disponivel?!\\
+        F9 & Usuário tem o livro? & \ic!possui?!\\
+        F10 & Qtd no acervo & \ic!totalLivros!\\
+        F11 & Qtd emprestada & \ic!qtdEmprestados!\\
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \nota{Cada livro tem identificação única e um status: disponível ou emprestado a um usuário. O empréstimo não é uma entidade separada: é o status do livro. As 11 funcionalidades viraram operadores, divididos em modificadores, predicados e consultas. Deixamos de fora, de propósito, datas, multas, reservas, renovação, múltiplos exemplares e concorrência; isso entra na análise final.}
+\end{frame}
+
+% =====================================================================
+% 4. Regras
+% =====================================================================
+\begin{frame}[fragile]{Regras: R1--R7 e as extras}
+  \vspace*{3mm}
+  \footnotesize
+  \begin{tabular}{@{}>{\bfseries}L{0.7cm}L{6.4cm}L{6.2cm}@{}}
+    \hdr \cab{} & \cab{Regra} & \cab{Imposta por \;/\; justificativa (extras)}\\
+    R1 & Só empresta o que pertence ao acervo & guarda \ic!podeEmprestar?!\\
+    R2 & Não empresta o que já está emprestado & guarda \ic!podeEmprestar?!\\
+    R3 & Devolver torna o livro disponível & equação de \ic!devolver!\\
+    R4 & Só devolve quem tem o livro & guarda \ic!podeDevolver?!\\
+    R5 & Só remove livro disponível & guarda \ic!podeRemoverLivro?!\\
+    R6 & Id de livro único & guarda \ic!podeAddLivro?! + invariante \ic!idsUnicos?!\\
+    R7 & \#disponíveis + \#emprestados = \#total & invariante \ic!contagemOk?!\\
+    E1 & Não registrar usuário duplicado & usuário bem definido\\
+    E2 & Não remover usuário com livros & evita empréstimo sem dono\\
+    E3 & Emprestar só a usuário registrado & consequência de E2\\
+    E4 & Limite de 3 empréstimos por usuário & exemplo de regra numérica\\
+  \end{tabular}
+
+  \vspace{3mm}
+  {\small\textbf{R1--R7:} regras do enunciado. \quad \textbf{E1--E4:} extras, adicionadas e justificadas pelo grupo.}
+  \nota{Cada regra é imposta de um jeito: as de permissão viram guardas (predicados podeX?), R6 também é um invariante, e R7 é um invariante que provamos para todo estado. As regras extras E1 a E4 foram adicionadas e justificadas: evitam usuário ambíguo, empréstimo sem dono e mostram uma regra numérica com o limite de 3.}
+\end{frame}
+
+% =====================================================================
+% 5. Assinatura em camadas
+% =====================================================================
+\begin{frame}{Assinatura em camadas}
+  \centering
+  \vspace*{4mm}
+  \begin{tikzpicture}[
+      m/.style={draw=none,fill=blu,text=white,minimum width=2.8cm,minimum height=1.5cm,
+                align=center,rounded corners=2pt,font=\small},
+      ar/.style={-{Stealth[length=2.4mm]},thick,color=gry}]
+    \node[m,fill=acc] (lu) at (0,0) {\bfseries LIVRO-USUARIO\\[2pt]\scriptsize IdLivro $\cdot$ IdUsuario\\\scriptsize Status $\cdot$ Item};
+    \node[m] (ac) at (4.1,0.95) {\bfseries ACERVO\\[2pt]\scriptsize Acervo $\cdot$ ItemOuErro};
+    \node[m] (us) at (4.1,-0.95) {\bfseries USUARIOS\\[2pt]\scriptsize Usuarios};
+    \node[m] (bi) at (8.2,0) {\bfseries BIBLIOTECA\\[2pt]\scriptsize Biblioteca};
+    \node[m,fill=org] (di) at (12.3,0) {\bfseries DIAGNOSTICO\\[2pt]\scriptsize Diagnostico};
+    \draw[ar] (ac) -- (lu);
+    \draw[ar] (us) -- (lu);
+    \draw[ar] (bi) -- (ac);
+    \draw[ar] (bi) -- (us);
+    \draw[ar] (di) -- (bi);
+  \end{tikzpicture}
+
+  \vspace{6mm}
+  \begin{cx}\raggedright
+    \textbf{Subsorts:} \ic!Item < Acervo!, \ic!Item < ItemOuErro!, \ic!IdUsuario < Usuarios!
+    \hfill \textbf{Importados:} \ic!Nat!, \ic!String!, \ic!Bool!\\[3pt]
+    Cada seta é um \ic!protecting!: importa o módulo sem criar nem colapsar valores dele.
+  \end{cx}
+  \nota{Seguimos a organização do exemplo do Banco: módulos pequenos, em camadas, cada um com protecting. LIVRO-USUARIO define ids, status e item. ACERVO e USUARIOS definem as duas coleções. BIBLIOTECA junta tudo e define as operações públicas, guardas e invariantes. DIAGNOSTICO oferece versões com erro explícito.}
+\end{frame}
+
+% =====================================================================
+% 6. Construtores x definidos
+% =====================================================================
+\begin{frame}[fragile]{Construtores $\times$ operadores definidos}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{tcolorbox}[enhanced,colback=light,colframe=acc,boxrule=0pt,arc=2pt,
+          title={\bfseries Construtores \texttt{[ctor]}},coltitle=white,colbacktitle=acc,
+          left=6pt,right=4pt,fonttitle=\small]
+        \ic!livro!, \ic!usuario!\\
+        \ic!disponivel!, \ic!emprestado!\\
+        \ic!item!\\
+        \ic!nilA!, \ic!_;_! \;\sm{(acervo)}\\
+        \ic!nilU!, \ic!_&_! \;\sm{(usuários)}\\
+        \ic!biblioteca!\\
+        \ic!livroInexistente!\\
+        \ic!ok!, \ic!err...! \;\sm{(diagnóstico)}
+      \end{tcolorbox}
+      \vspace{1mm}
+      {\footnotesize Geram todos os valores canônicos.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{tcolorbox}[enhanced,colback=light,colframe=blu,boxrule=0pt,arc=2pt,
+          title={\bfseries Definidos \texttt{(sem [ctor])}},coltitle=white,colbacktitle=blu,
+          left=6pt,right=4pt,fonttitle=\small]
+        \textbf{Projeções:} \ic!getId!, \ic!comStatus!\\[1pt]
+        \textbf{Consultas:} \ic!totalLivros!, \ic!pertence?!, \ic!buscar!...\\[1pt]
+        \textbf{Guardas:} \ic!podeEmprestar?!...\\[1pt]
+        \textbf{Modificadores:} \ic!addLivro!, \ic!emprestar!...\\[1pt]
+        \textbf{Invariantes:} \ic!idsUnicos?!, \ic!invariante?!\\[1pt]
+        \textbf{Diagnóstico:} \ic!diagEmprestar!...
+      \end{tcolorbox}
+      \vspace{1mm}
+      {\footnotesize Cada um tem equações que o reduzem a construtores.}
+    \end{column}
+  \end{columns}
+  \nota{Construtores, marcados com [ctor], geram todos os valores. Todo o resto é operador definido e tem equações que o reduzem a construtores. Essa separação é o que se espera da suficiente completude: todo termo fechado chega a uma forma normal só com construtores. Não usamos a ferramenta SCC do Maude; a busca exaustiva dá só evidência indireta.}
+\end{frame}
+
+% =====================================================================
+% 7. Monóide
+% =====================================================================
+\begin{frame}[fragile]{O acervo é um monóide}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{codigo}
+op nilA : -> Acervo [ctor] .
+op _;_ : Acervo Acervo -> Acervo
+         [ctor assoc id: nilA] .
+      \end{codigo}
+
+      \vspace{2mm}
+      \small
+      \begin{tabular}{@{}>{\bfseries}L{1.7cm}L{4.2cm}@{}}
+        \hdr \cab{Lei} & \cab{Significado}\\
+        assoc & \ic!(a ; b) ; c = a ; (b ; c)!\\
+        id: nilA & \ic!nilA ; a = a = a ; nilA!\\
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{cx}[blu]\small
+        \textbf{Consequências}
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item Parênteses de \ic!;! não importam e \ic!nilA! some
+          \item \ic!I ; A! casa com qualquer acervo não vazio (\ic!A = nilA! se houver um item só)
+          \item Só duas equações por operador: vazio e cabeça + resto
+          \item A ordem de inserção é preservada (\ic!;! não é comutativo)
+          \item \ic!Usuarios! (\ic!nilU!, \ic!_&_!) é outro monóide
+        \end{itemize}
+      \end{cx}
+    \end{column}
+  \end{columns}
+  \nota{A lista de livros é um monóide: a operação ponto e vírgula é associativa e nilA é o elemento neutro. Os atributos assoc e id nilA declaram isso. A consequência prática é que o padrão I ponto e vírgula A casa com qualquer acervo não vazio: I é o primeiro item e A é o resto, que pode ser nilA. Por isso bastam duas equações por operador recursivo. Usuarios é um segundo monóide, construído do mesmo jeito.}
+\end{frame}
+
+% =====================================================================
+% 8. Relação usuário-livro dentro do dado
+% =====================================================================
+\begin{frame}[fragile]{Relação usuário--livro dentro do dado}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{codigo}[listing options={style=maude,basicstyle=\ttfamily\scriptsize\color{codeink}}]
+op disponivel : -> Status [ctor] .
+op emprestado : IdUsuario -> Status [ctor] .
+op item : IdLivro String Status -> Item [ctor] .
+      \end{codigo}
+
+      \vspace{1mm}
+      \begin{cx}[org]\small
+        \textbf{Exemplo} \sm{(Ana, usuário 1, está com o livro 1)}\\[2pt]
+        \footnotesize\ic!item(livro(1), "Dom Casmurro", emprestado(usuario(1)))!
+      \end{cx}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{codigo}[listing options={style=maude,basicstyle=\ttfamily\scriptsize\color{codeink}}]
+*** R7
+eq contagemOk?(B) =
+  (qtdDisponiveis(B) + qtdEmprestados(B))
+  == totalLivros(B) .
+      \end{codigo}
+    \end{column}
+  \end{columns}
+
+  \vspace{0mm}
+  \begin{cx}[acc]\small
+    \textbf{Vantagens}\vspace{-1mm}
+    \begin{itens}\footnotesize
+      \item Um livro tem um único dono, e não há tabela extra para manter sincronizada
+      \item R7 não trivial: \ic!qtdDisponiveis! e \ic!qtdEmprestados! são calculadas separadamente
+      \item Vários livros por usuário: vários itens \ic!emprestado(U)! (\ic!livrosDe!)
+    \end{itens}
+  \end{cx}
+  \nota{Em vez de uma tabela de empréstimos, cada item carrega o seu status. Isso garante que um livro tem um único dono, e torna R7 não trivial: contamos disponíveis e emprestados por equações separadas e comparamos com o total. Um usuário com vários livros são vários itens com emprestado de U; é o que livrosDe devolve.}
+\end{frame}
+
+% =====================================================================
+% 9. Equações: recursão sobre o monóide
+% =====================================================================
+\begin{frame}[fragile]{Equações: recursão sobre o monóide}
+  \vspace*{3mm}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{codigo}
+eq existeA?(nilA, L) = false .
+eq existeA?(I ; A, L) =
+  (getId(I) == L) or existeA?(A, L) .
+
+eq buscarA(nilA, L) = livroInexistente .
+eq buscarA(I ; A, L) =
+  if getId(I) == L then I
+  else buscarA(A, L) fi .
+      \end{codigo}
+      \vspace{1mm}
+      {\footnotesize Mesmo esquema em \ic!totalA!, \ic!possuiA?!, \ic!livrosDeA!, \ic!removerA!, \ic!definirStatus!...}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \footnotesize
+      \begin{tabular}{@{}>{\bfseries}L{1.8cm}L{3.9cm}@{}}
+        \hdr \cab{Caso} & \cab{Exemplo}\\
+        Vazio & \ic!existeA?(nilA, L) = false!\\
+        Não vazio & cabeça ou resto\\
+        Inexistente & percorre tudo: \ic!false! / \ic!livroInexistente!\\
+        Fronteira & item único: \ic!A = nilA!; primeiro e último\\
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \nota{Toda operação sobre o acervo tem dois casos: o acervo vazio e cabeça mais resto. A tabela mostra como cobrimos os casos exigidos: normal, fronteira, estrutura vazia, não vazia e elemento que não existe. A busca devolve livroInexistente quando percorre tudo e não acha.}
+\end{frame}
+
+% =====================================================================
+% 10. Regras viram guardas
+% =====================================================================
+\begin{frame}[fragile]{Regras viram guardas}
+  \vspace*{3mm}
+  \begin{columns}[T]
+    \begin{column}{0.60\textwidth}
+      \begin{codigo}
+eq podeEmprestar?(B, L, U) =
+  existeUsuario?(B, U) and pertence?(B, L)
+  and disponivel?(B, L)
+  and (qtdDe(B, U) < limiteEmprestimos) .
+
+eq emprestar(biblioteca(A, Us), L, U) =
+  if podeEmprestar?(biblioteca(A, Us), L, U)
+  then biblioteca(
+         definirStatus(A, L, emprestado(U)), Us)
+  else biblioteca(A, Us) fi .
+      \end{codigo}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \footnotesize
+      \begin{tabular}{@{}>{\bfseries}L{0.8cm}L{3.2cm}@{}}
+        \hdr \cab{} & \cab{Condição}\\
+        E3 & usuário registrado\\
+        R1 & livro pertence\\
+        R2 & livro disponível\\
+        E4 & menos de 3 livros\\
+      \end{tabular}
+    \end{column}
+  \end{columns}
+
+  \vspace{0mm}
+  \begin{cx}[org]\small
+    Guarda falsa $\Rightarrow$ ramo \ic!else! $\Rightarrow$ \textbf{estado inalterado}.\\
+    R3: \ic!devolver! chama \ic!definirStatus(A, L, disponivel)!.
+  \end{cx}
+  \nota{A guarda podeEmprestar? junta R1, R2, E3 e E4. O modificador emprestar usa if then else: se a guarda é verdadeira, atualiza o status do livro; senão devolve o próprio estado. Isso é a política de operação inválida deixa o estado inalterado, a mesma do abrirConta e do sacar do exemplo do Banco. R3 está na equação de devolver, que chama definirStatus com disponivel.}
+\end{frame}
+
+% =====================================================================
+% 11. Situações inválidas
+% =====================================================================
+\begin{frame}[fragile]{Situações inválidas: 10 casos tratados}
+  \vspace*{3mm}
+  \footnotesize
+  \begin{tabular}{@{}>{\bfseries}L{0.8cm}L{5.2cm}L{0.9cm}L{4.2cm}L{1.4cm}@{}}
+    \hdr \cab{} & \cab{Situação} & \cab{Regra} & \cab{Erro explícito (\ic!diagX!)} & \cab{Teste}\\
+    I1 & Emprestar livro inexistente & R1 & \ic!errLivroInexistente! & [36]\\
+    I2 & Emprestar livro já emprestado & R2 & \ic!errLivroJaEmprestado! & [37] [38]\\
+    I3 & Devolver livro não emprestado & R4 & \ic!errNaoEmprestadoAoUsuario! & [39]\\
+    I4 & Devolver livro de outro usuário & R4 & \ic!errNaoEmprestadoAoUsuario! & [40]\\
+    I5 & Remover livro emprestado & R5 & \ic!errLivroEmprestado! & [41]\\
+    I6 & Adicionar id repetido & R6 & \ic!errIdRepetido! & [43]\\
+    I7 & Registrar usuário repetido & E1 & \ic!errUsuarioRepetido! & [45]\\
+    I8 & Emprestar a usuário não registrado & E3 & \ic!errUsuarioInexistente! & [46]\\
+    I9 & Remover usuário com livros & E2 & \ic!errUsuarioComLivros! & [47]\\
+    I10 & Passar do limite de empréstimos & E4 & \ic!errLimiteExcedido! & [49]\\
+  \end{tabular}
+
+  \vspace{3mm}
+  {\small\textbf{Política:} estado inalterado \;+\; erro explícito em \ic!diagX! e em \ic!buscar! (\ic!livroInexistente!).}
+  \nota{Todas as inválidas seguem a mesma política: o estado fica inalterado. Além disso, o módulo DIAGNOSTICO devolve qual pré-condição falhou. Cobrimos as quatro situações pedidas no enunciado (emprestar inexistente, emprestar emprestado, devolver não emprestado, remover emprestado) e mais seis. Cada linha tem pelo menos um teste na demonstração.}
+\end{frame}
+
+% =====================================================================
+% 12. Demonstração
+% =====================================================================
+\begin{frame}[fragile]{Demonstração ao vivo}
+  \begin{codigo}
+$ cd src && maude -no-banner demo-biblioteca.maude < /dev/null
+  \end{codigo}
+
+  \vspace{1.5mm}
+  \footnotesize
+  \begin{tabular}{@{}>{\bfseries}L{0.9cm}L{6.0cm}L{3.2cm}L{3.3cm}@{}}
+    \hdr \cab{Nº} & \cab{Termo} & \cab{Resultado} & \cab{Mostra}\\
+    {[1]} & \ic!totalLivros(lib0)! & \ic!5! & consulta básica\\
+    {[24]} & \ic!totalLivros(addLivro(lib0, l6, "O chamado de Cthulhu")) == totalLivros(lib0) + 1! & \ic!true! & exemplo-guia (P1)\\
+    {[37]} & \ic!emprestar(lib1, l1, bruno) == lib1! & \ic!true! & R2: estado inalterado\\
+    {[55]} & \ic!diagEmprestar(lib1, l1, bruno)! & \ic!errLivroJaEmprestado! & erro explícito\\
+    {[71]} & \ic!idsUnicos?(ruim1)! & \ic!false! & invariante em estado inválido\\
+  \end{tabular}
+
+  \vspace{1.5mm}
+  \begin{cx}\footnotesize
+    \ic!lib1!: Ana pega \ic!l1!, \ic!l2!, \ic!l4! $\cdot$ Bruno pega e devolve \ic!l3! $\cdot$ Carla pega \ic!l3! $\cdot$ entra o \ic!l6! (Cthulhu).
+    \textbf{Resultado:} 6 livros, 4 emprestados, 2 disponíveis.
+  \end{cx}
+  \nota{Rodar: maude -no-banner demo-biblioteca.maude. Contar a história do lib1 antes: entra o Cthulhu, Ana pega três livros, Bruno pega e devolve o l3, Carla pega o l3. Mostrar os cinco resultados da tabela. O teste 55 mostra o erro explícito, e o 71 mostra o invariante falhando num estado montado à mão. Depois dos testes, o módulo CONFERENCIA imprime sete vezes true. Se o Maude falhar, mostrar docs/execucao/log-demo.txt (saída real).}
+\end{frame}
+
+% =====================================================================
+% 13. Trace Cthulhu
+% =====================================================================
+\begin{frame}[fragile]{Reescrita passo a passo: exemplo ``Cthulhu''}
+  \small
+  \begin{cx}[blu]\ic!totalLivros(addLivro(B, l6, "O chamado de Cthulhu"))! \quad com \quad \ic!B! = 1 livro (\ic!l1!) e 1 usuário\end{cx}
+
+  \vspace{2mm}
+  \footnotesize
+  \begin{tabular}{@{}>{\bfseries}L{0.5cm}L{9.0cm}L{3.7cm}@{}}
+    \hdr \cab{} & \cab{Reescrita} & \cab{Equação}\\
+    1 & \ic!addLivro(B, l6, ...)! $\to$ \ic!if podeAddLivro?(B, l6) then B' else B fi! & \ic!addLivro!\\
+    2 & \ic!podeAddLivro?! $\to$ \ic!not pertence?! $\to$ \ic!existeA?(item(l1...), l6)! & \ic!podeAddLivro?!, \ic!pertence?!\\
+    3 & $\to$ \ic!existeA?(nilA, l6) or livro(1) == livro(6)! $\to$ \ic!false! & \ic!existeA?! (\ic!A = nilA!)\\
+    4 & \ic!not false! $\to$ \ic!true!; \ic!if true then B' else B fi! $\to$ \ic!B'! & \ic!Bool!, \ic!if!\\
+    5 & \ic!totalLivros(B')! $\to$ \ic!totalA(item(l1...) ; item(l6...))! & \ic!totalLivros!\\
+    6 & $\to$ \ic!1 + (1 + totalA(nilA))! $\to$ \ic!1 + 1! $\to$ \ic!2! & \ic!totalA! (2$\times$), \ic!_+_!\\
+  \end{tabular}
+
+  \vspace{2mm}
+  {\small\textbf{20 reescritas} \;$\cdot$\; resultado \ic!2! = \ic!totalLivros(B) + 1!}
+  \nota{Esta é a derivação real extraída do set trace on, com um acervo de um livro (B). A guarda do addLivro reduz a true, o if escolhe o ramo then, e totalLivros reduz por totalA até 1 + 1 = 2, que é totalLivros(B) + 1. No total foram 20 reescritas. A explicação completa está na seção 8.3 do relatório.}
+\end{frame}
+
+% =====================================================================
+% 14. Propriedades
+% =====================================================================
+\begin{frame}[fragile]{Propriedades e provas por indução estrutural}
+  \vspace*{3mm}
+  \footnotesize
+  \begin{tabular}{@{}>{\bfseries}L{0.6cm}L{5.8cm}L{6.6cm}@{}}
+    \hdr \cab{} & \cab{Propriedade} & \cab{Ideia da prova}\\
+    P1 & \ic!totalLivros(addLivro(B,x)) = totalLivros(B) + 1! se \ic!x! é novo & lema: \ic!totalA(A ; C) = totalA(A) + totalA(C)!, por indução em \ic!A!\\
+    P2 & \ic!devolver(emprestar(B,l,u),l,u) = B! se o empréstimo era permitido & \ic!definirStatus! repetido fica com o último status; o livro estava disponível\\
+    P3 & guarda falsa $\Rightarrow$ estado inalterado & direto de \ic!if false then a else b fi = b!\\
+    P4 & R7 vale em todo estado (logo é preservada) & indução em \ic!A!: cada item é \ic!disponivel! ou \ic!emprestado(U)!, e cada caso soma 1\\
+    P5 & \ic!addLivro! preserva ids únicos & lema: \ic!idsUnicosA?(A ; I) = idsUnicosA?(A)! $\wedge$ $\neg$\ic!existeA?(A, getId(I))!\\
+  \end{tabular}
+
+  \vspace{3mm}
+  \begin{cx}[org]\small
+    Variável livre (\ic!b : Biblioteca!) não reduz em Maude: as guardas dependem da forma de \ic!b!.\\
+    Por isso: prova em papel (indução) + instâncias na demo e busca em todos os estados.
+  \end{cx}
+  \nota{As provas são por indução estrutural sobre o acervo: caso base nilA, passo I ponto e vírgula A. P4 é a mais interessante: cada item é disponível ou emprestado, e em cada caso um lado da soma ganha 1, igual ao total. Como vale para todo acervo, R7 é preservada por qualquer operação. Observação honesta: o Maude não reduz propriedades com variável livre, por isso as provas são em papel e os testes validam instâncias.}
+\end{frame}
+
+% =====================================================================
+% 15. Como verificamos
+% =====================================================================
+\begin{frame}[fragile]{Como verificamos}
+  \vspace*{3mm}
+  \begin{columns}[T]
+    \begin{column}{0.31\textwidth}\stat{75}{testes na demo}{0 divergências (em Maude)}\end{column}
+    \begin{column}{0.31\textwidth}\stat{6613}{estados alcançáveis}{invariante nunca violado}\end{column}
+    \begin{column}{0.31\textwidth}\stat{7}{defeitos detectados}{7 mutações no código}\end{column}
+  \end{columns}
+
+  \vspace{3mm}
+  \footnotesize
+  \begin{tabular}{@{}L{6.6cm}L{6.4cm}@{}}
+    \hdr \cab{Busca em \ic!verificacao.maude!} & \cab{Garante}\\
+    \ic!invariante?(B) =/= true!: sem solução & P4, P5, R6, R7, E1, E3\\
+    termo travado seria achado & suficiente completude (indireta)\\
+    \ic!podeX?! $\Leftrightarrow$ \ic!diagX == ok! $\Leftrightarrow$ estado muda & guardas coerentes (P3)\\
+  \end{tabular}
+  \nota{Todas as saídas são reais, do Maude 3.5.1, e tudo é feito em Maude. Os 75 testes têm o resultado esperado conferido pelo módulo CONFERENCIA, que repete cada teste e compara com o esperado: todos dão true. Em verificacao.maude, 28 regras rl aplicam cada operação a qualquer estado, e o search percorre os 6613 estados alcançáveis com 4 livros e 2 usuários: nenhum viola o invariante, e guarda, diagnóstico e efeito sempre concordam. Para saber se a busca presta, quebramos o código de propósito, um defeito por vez (R2, R4, R5, R6, E2, E3, E4), e os sete foram detectados. Limite: só vale para 4 livros e 2 usuários; para tamanho qualquer valem as provas por indução.}
+\end{frame}
+
+% =====================================================================
+% 16. Análise e limitações
+% =====================================================================
+\begin{frame}[fragile]{Análise e limitações}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{cx}[acc]
+        \textbf{O que a especificação cobre}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item 11 funcionalidades, R1--R7 e E1--E4
+          \item 10 situações inválidas, todas tratadas
+          \item Coleções como monóides
+          \item Invariantes testáveis (R6, R7)
+          \item Erro explícito sem perder o estado
+          \item Propriedades provadas por indução
+        \end{itemize}
+      \end{cx}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{cx}[org]
+        \textbf{Não modelado / limitações}
+        \begin{itemize}\setlength\itemsep{2pt}
+          \item Datas, multas, reservas, renovação
+          \item Múltiplos exemplares por título
+          \item Perfis de usuário e concorrência
+          \item Suficiente completude sem a ferramenta SCC (só indireta)
+          \item Provas em papel; busca só até 4 livros
+          \item Limite de 3 empréstimos é arbitrário
+        \end{itemize}
+      \end{cx}
+    \end{column}
+  \end{columns}
+  \nota{A especificação representa as 11 funcionalidades, as 7 regras e dez situações inválidas, com invariantes. O que não foi modelado são escolhas de abstração, não esquecimentos. Ser honesto sobre as limitações: a suficiente completude não foi checada com a ferramenta SCC; as provas são em papel e a busca exaustiva cobre só 4 livros e 2 usuários; o limite de 3 empréstimos é arbitrário.}
+\end{frame}
+
+% =====================================================================
+% 17. Conclusão
+% =====================================================================
+\begin{frame}[fragile]{Conclusão}
+  \begin{itemize}\setlength\itemsep{5pt}
+    \item A cadeia \textbf{informal $\to$ abstração $\to$ assinatura $\to$ equações $\to$ termos $\to$ propriedades} foi percorrida inteira
+    \item Uma álgebra de construtores com operadores definidos por equações; dois monóides para as coleções
+    \item \ic!Status! embute a relação usuário--livro e torna R7 uma propriedade não trivial
+    \item Operações inválidas: estado inalterado + erro explícito
+    \item 75 testes conferidos em Maude e busca em 6613 estados, sem violações
+  \end{itemize}
+  \vfill
+  \begin{center}
+    {\color{acc}\fontsize{26}{30}\selectfont\bfseries Perguntas?}
+  \end{center}
+  \vfill
+  \nota{Fechar a cadeia: informal, abstração, assinatura, equações, termos, propriedades. O ponto central é que a especificação é toda equacional: o comportamento sai só da assinatura e das equações. Agradecer e abrir para perguntas. Os slides de backup têm o significado formal dos mecanismos do Maude, caso perguntem.}
+\end{frame}
+
+% =====================================================================
+% 18. Backup
+% =====================================================================
+\appendix
+\begin{frame}[fragile]{Backup: mecanismos do Maude e seu significado formal}
+  \vspace*{3mm}
+  \footnotesize
+  \begin{tabular}{@{}>{\bfseries}L{3.0cm}L{10.4cm}@{}}
+    \hdr \cab{Mecanismo} & \cab{Significado formal}\\
+    \ic!fmod ... endfm! & semântica da álgebra inicial: dois termos fechados são iguais só se deduzíveis das equações\\
+    \ic!protecting! & importa sem criar valores novos nem identificar valores antigos\\
+    \ic![ctor]! & marca o operador como construtor; não muda a semântica, delimita os valores canônicos\\
+    \ic!subsort A < B! & inclusão dos conjuntos: todo \ic!A! também é \ic!B! (ex.: \ic!Item < Acervo!)\\
+    \ic!assoc! & \ic!(x * y) * z = x * (y * z)!; casamento sobre listas achatadas\\
+    \ic!id: e! & \ic!e! é neutro: \ic!e * x = x = x * e!; com \ic!assoc!, define um monóide\\
+    \ic!if_then_else_fi! & \ic!if true then a else b fi = a!, \ic!if false then a else b fi = b!\\
+    \ic!==!, \ic!=/=! & igualdade entre formas normais (sistema terminante e confluente)\\
+    \ic!ceq!, \ic!owise! & não usados: equação condicional; ``se nenhuma outra casar''\\
+    \ic!rl!, \ic!search! & só em \ic!verificacao.maude!: regra de reescrita não equacional e busca nos estados alcançáveis\\
+  \end{tabular}
+  \nota{Slide de apoio para perguntas. fmod dá a semântica da álgebra inicial. ctor só marca construtores. assoc e id formam o monóide. if\_then\_else\_fi implementa as guardas. Não usamos ceq nem owise: if cumpre o papel de ceq e os padrões são disjuntos. A especificação não usa rl; rl e search aparecem só no arquivo verificacao.maude, para percorrer os estados alcançáveis.}
+\end{frame}
+
+\end{document}
