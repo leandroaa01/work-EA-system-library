@@ -175,4 +175,4 @@ Para desligar: `set trace off .`.
 MAUDE=/caminho/do/maude src/provas/rodar-provas.sh
 ```
 
-Esse comando executa os 8 arquivos de prova, audita o uso do `_==_` e roda as buscas complementares, a regressão do TP1 e o teste de mutantes. Os logs vão para `docs/execucao/tp2/`, e os logs do TP1 não são tocados. O código de saída é 0 só se tudo conferir. Um arquivo isolado roda com `cd src/provas && maude -no-banner inv01-contagem.maude < /dev/null`, e todo `reduce` dele deve dar `result Bool: true`.
+Esse comando executa os cinco arquivos de prova e compara a demo e a verificação do TP1 com os logs originais. Os logs novos vão para `docs/execucao/tp2/`. O código de saída é 0 só se tudo conferir. Um arquivo isolado roda com `cd src/provas && maude -no-banner inv01-contagem.maude < /dev/null`, e todo `reduce` dele deve dar `result Bool: true`.

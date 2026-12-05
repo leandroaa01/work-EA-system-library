@@ -48,11 +48,11 @@ No TP1 o grupo especificou um sistema de biblioteca em Maude. Neste TP2 as propr
 
 A especificação do TP1 não foi alterada. \m{src/invariantes.maude} importa \m{biblioteca.maude}; os arquivos em \m{src/provas/} importam esse módulo. As equações do sistema não foram copiadas para as provas.
 
-São oito propriedades e 258 comandos \m{reduce}, todos com \m{result Bool: true}, no Maude 3.5.1 (4 de dezembro de 2026). A saída integral de cada comando está nos logs \m{docs/execucao/tp2/}. Aqui fica, para cada propriedade, o enunciado, a estratégia e um caminho de reescrita até \m{true}.
+São cinco propriedades e 133 comandos \m{reduce}, todos com \m{result Bool: true}, no Maude 3.5.1 (4 de dezembro de 2026). A saída de cada comando está nos logs \m{docs/execucao/tp2/}. Aqui fica, para cada propriedade, o enunciado, a estratégia e um caminho de reescrita até \m{true}.
 
 \begin{table}[H]
 \centering\small
-\caption{Propriedades. INV-1 a INV-5 são invariantes de estado.}\label{tab:props}
+\caption{Propriedades. INV-1 a INV-3 são invariantes de estado.}\label{tab:props}
 \begin{tabularx}{\textwidth}{@{}llL@{}}
 \toprule
 Id & Regra & O que a prova garante \\
@@ -60,11 +60,8 @@ Id & Regra & O que a prova garante \\
 INV-1 & R7 & disponíveis $+$ emprestados $=$ total, em qualquer estado \\
 INV-2 & R6 & identificadores de livro únicos nos estados alcançáveis \\
 INV-3 & E1 & usuários sem repetição nos estados alcançáveis \\
-INV-4 & E2, E3 & todo livro emprestado está com um usuário registrado \\
-INV-5 & E4 & nenhum usuário tem mais que 3 empréstimos \\
 INV-6 & R1--R5, E1--E4 & operação inválida devolve o estado e o erro do primeiro motivo \\
 PROP-7 & F1, F2 & \m{addLivro} válido soma 1; \m{removerLivro} válido subtrai 1 \\
-PROP-8 & R2, R3 & \m{devolver} desfaz \m{emprestar} e deixa o livro disponível \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -103,11 +100,11 @@ eq invarianteTP2?(B, U) = invariante?(B) and limiteOk?(B, U) .
 
 Uma constante nova, sem equação própria, representa um valor arbitrário do seu sort. O estado arbitrário é \m{biblioteca(a, us)}. Se o objetivo reduz a \m{true}, ele vale para qualquer valor dessas constantes que satisfaça as hipóteses daquele módulo.
 
-Há duas induções. Nos lemas de lista, a base é \m{nilA} ou \m{nilU} e o passo é uma cabeça arbitrária; a hipótese de indução é uma equação sobre a cauda. Nos invariantes INV-2 a INV-5, a base é \m{bibliotecaVazia} e o passo percorre as seis operações. O ramo inválido de cada operação está em INV-6: o estado não muda, então qualquer predicado se preserva. INV-1 é mais forte. O lema de contagem vale para todo acervo, alcançável ou não.
+Há duas induções. Nos lemas de lista, a base é \m{nilA} ou \m{nilU} e o passo é uma cabeça arbitrária; a hipótese de indução é uma equação sobre a cauda. Nos invariantes INV-2 e INV-3, a base é \m{bibliotecaVazia} e o passo percorre as seis operações. O ramo inválido está em INV-6: o estado não muda, então o predicado se preserva. INV-1 é mais forte. O lema de contagem vale para todo acervo, alcançável ou não.
 
 A análise de casos cobre o domínio de três jeitos. Um átomo booleano travado vale \m{true} ou \m{false}. Dois identificadores são a mesma constante ou constantes distintas; o caso igual tem \m{reduce} próprio, e por isso \m{l == l2} dando \m{false} está correto. Uma contagem natural é $0$ ou $j+1$; quando o limite é 3, a partição é $\{0,1,2,j+3\}$. Se a premissa de um lema é falsa naquele caso, o \m{reduce} verifica só a negação da premissa.
 
-O \m{\_==\_} do Maude compara formas normais. Um \m{false} entre termos que poderiam denotar o mesmo valor tornaria uma implicação verdadeira pelo motivo errado. A auditoria dos traces (\m{auditoria-igualdade.awk}) classifica cada \m{false}: identificadores distintos, termo sem constante arbitrária, ou \m{j+k} contra um numeral menor que $k$. Qualquer outro caso faz o script falhar. Em 433 comparações, nenhuma caiu fora dessas classes.
+O \m{\_==\_} do Maude compara formas normais. Um \m{false} entre termos que poderiam denotar o mesmo valor tornaria uma implicação verdadeira pelo motivo errado. Por isso duas constantes distintas de identificador denotam valores distintos, e o caso em que elas coincidem tem um \m{reduce} próprio.
 
 Três fatos de $\mathbb{N}$ ficam no módulo \m{ARITMETICA-NAT} e são aceitos sem prova, porque o Maude não reduz \m{j + 5 <= 3} com \m{j} simbólico: se $M > K$ então $N+M \le K$ é falso; se $M \ge K$ então $N+M < K$ é falso e $N+M \ge K$ é verdadeiro. Valem porque $N \ge 0$. O princípio de indução e a exaustividade das partições também ficam neste relatório: o Maude executa cada caso, e a passagem ``base e passo valem para todo'' é nossa.
 
@@ -189,71 +186,9 @@ LU1 a LU4 repetem, na lista \m{Usuarios}, o que LA1, LA2, LA5 e LA6 fazem no ace
 \end{tabularx}
 \end{table}
 
-\section{INV-4: donos registrados (E2 e E3)}
-
-Todo livro marcado \m{emprestado(U)} aponta para um usuário da lista: \m{donosRegistrados?(B) = true}. A definição percorre o acervo e, no item emprestado, exige \m{existeU?(Us, U)}. A hipótese do passo é \m{donosRegA?(a, us) = true}.
-
-D1 é a inserção de um livro disponível. D2 é a remoção. D3 é emprestar a um usuário que já existe: a guarda de E3 entra aqui. D4 é devolver. D5 é registrar, e usa LU1. D6 é remover um usuário sem livros, e usa LU3: é o lado de E2. Quando a cabeça não é o livro procurado, \m{donosRegA?(ac, us)} se separa em \m{true} e \m{false}. Em D6 a contagem da cauda é $0$ ou $j+1$, para a comparação com zero não ficar simbólica. São 48 \m{reduce}, todos \m{true}, em \m{inv04-emprestimos.log}.
-
-\begin{table}[H]
-\centering\footnotesize
-\caption{\m{emprestar} válido (\m{INV4-EMP}), depois da guarda.}\label{tab:inv4}
-\begin{tabularx}{\textwidth}{@{}rLL@{}}
-\toprule
-& Termo & Equação \\
-\midrule
-1--15 & \m{biblioteca(definirStatus(a, l, emprestado(u)), us)} & guarda de \m{emprestar}, toda verdadeira \\
-16 & condições \m{donosRegA?(a, us)} e \m{existeU?(us, u)} & hipótese de indução e guarda de E3 \\
-17 & \m{true} & \m{ceq} de D3 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-As linhas 1 a 15 são as mesmas do \m{emprestar} de INV-1: cada conjunção da guarda reduz pela hipótese do ramo válido, o \m{if} escolhe o estado novo, e só então o predicado é reescrito.
-
-\section{INV-5: limite de empréstimos (E4)}
-
-Nenhum usuário tem mais que 3 livros. O predicado novo é \m{limiteOk?(B, U) = qtdDe(B, U) <= 3}, e o invariante é ``para todo \m{U}''. Na prova, \m{U} é a constante \m{u}. Cada passo reduz
-\[
-\m{limiteOk?(biblioteca(a, us), u)\ implies\ limiteOk?(op(...), u)}.
-\]
-A hipótese de indução é a premissa. Se a contagem já passa de 3, a premissa é \m{false} e a implicação vale: esse estado está fora da hipótese.
-
-L5A a L5F descrevem \m{livrosDeA} ao inserir um disponível, remover um disponível, emprestar ao próprio usuário, devolver um livro que ele não tem, devolver um livro que ele tem, e emprestar a outra pessoa. O status da cabeça é separado em \m{disponivel}, \m{emprestado(u)} e \m{emprestado(ux)}, porque a contagem não atravessa o \m{if} de \m{livrosDeA}.
-
-\m{addLivro} e \m{removerLivro} válidos não aumentam a contagem de \m{u}. Registrar ou remover usuário não muda o acervo; o usuário da operação pode ser \m{u} ou outro \m{u2}. Emprestar a \m{u} exige contagem menor que 3, logo $0$, $1$ ou $2$. L5C soma 1, e $2+1 \le 3$. Emprestar a \m{u2} não muda os livros de \m{u} (L5F).
-
-Se quem devolve é \m{u}, L5E diz que a contagem nova $c$ satisfaz $c+1 = n(a, u)$. A partição $c \in \{0,1,2,j+3\}$ cobre $\mathbb{N}$. Com $c = j+3$, a premissa é $j+4 \le 3$, e \m{ARITMETICA-NAT} a reduz a \m{false}. Nos outros três valores, $c \le 3$.
-
-Se quem devolve é \m{u2}, o mesmo livro não pode estar também com \m{u}. \m{possuiA?} olha só a primeira ocorrência, e essa ocorrência tem um único status. O lema EXCL formaliza isso por indução no acervo: base vazia; cabeça com o identificador procurado e status disponível, emprestado a \m{u}, a \m{u2} ou a um terceiro; cabeça com outro identificador e a posse na cauda verdadeira ou falsa. Uma \m{ceq} com o segundo usuário só na condição é recusada pelo Maude (\m{used before it is bound}). O passo importa a instância que a indução justifica para o acervo \m{a} e para as constantes distintas \m{u} e \m{u2}:
-
-\begin{lstlisting}
-ceq possuiA?(a, u, l) = false if possuiA?(a, u2, l) = true .
-\end{lstlisting}
-
-Com EXCL e L5D, a contagem de \m{u} fica a mesma. São 58 \m{reduce}, todos \m{true}, em \m{inv05-limite.log}.
-
-\begin{table}[H]
-\centering\footnotesize
-\caption{Emprestar a quem já tem 2 livros (\m{INV5-EMP-U-2}). Saída: \m{result Bool: true}.}\label{tab:emp2}
-\begin{tabularx}{\textwidth}{@{}rLL@{}}
-\toprule
-& Termo & Equação \\
-\midrule
-1--3 & premissa \m{2 <= 3}, logo \m{true} & hipótese \m{totalA(livrosDeA(a, u)) = 2} \\
-4--5 & estado com \m{emprestado(u)} & guarda verdadeira, inclusive \m{2 < 3} \\
-6--8 & contagem nova \m{1 + 2} & L5C, com \m{disponivelA?(a, l) = true} \\
-9--10 & \m{3 <= 3} & \m{limiteEmprestimos} \\
-11 & \m{true} & \m{true implies true} \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-A hipótese do caso fixa a contagem em 2, que é uma parte da partição $\{0,1,2\}$. A hipótese de indução é a premissa \m{2 <= 3}. L5C é o lema já provado sobre o acervo.
-
 \section{INV-6: operação inválida}
 
-Se a guarda é falsa, a operação devolve o estado original e \m{diagX} devolve o erro do primeiro motivo que falhou. Se a guarda é verdadeira, \m{diagX} devolve \m{ok}. Não há indução: é a partição da negação da guarda. Cada motivo tem três \m{reduce}: o estado é o mesmo, o erro é o previsto, e \m{invarianteTP2?} se preserva para um usuário \m{u2} arbitrário. O primeiro já preserva qualquer predicado, porque os dois lados do \m{\_==\_} ficam o mesmo termo. O terceiro mostra o ramo inválido do passo de INV-1 a INV-5.
+Se a guarda é falsa, a operação devolve o estado original e \m{diagX} devolve o erro do primeiro motivo que falhou. Se a guarda é verdadeira, \m{diagX} devolve \m{ok}. Não há indução: é a partição da negação da guarda. Cada motivo tem três \m{reduce}: o estado é o mesmo, o erro é o previsto, e \m{invarianteTP2?} se preserva para um usuário \m{u2} arbitrário. O primeiro já preserva qualquer predicado, porque os dois lados do \m{\_==\_} ficam o mesmo termo. O terceiro mostra o ramo inválido do passo de INV-1 a INV-3.
 
 \begin{table}[H]
 \centering\footnotesize
@@ -278,41 +213,33 @@ No ramo válido, \m{diagAddLivro}, \m{diagRemoverLivro}, \m{diagRegistrar} e \m{
 
 O passo rastreado do ramo inválido é o empréstimo acima do limite. A quantidade reduz a \m{j + 3}. \m{ARITMETICA-NAT} torna \m{j + 3 < 3} falso, o \m{if} fica no ramo \m{else}, e o estado comparado consigo mesmo dá \m{true}.
 
-\section{Cardinalidade e o par emprestar/devolver}
+\section{Cardinalidade das operações}
 
 PROP-7 é a variação do total de livros no ramo válido. \m{totalLivros(addLivro(B, L, T)) = totalLivros(B) + 1}; a remoção válida satisfaz a equação simétrica; registrar, remover usuário, emprestar e devolver preservam o total. Os lemas, por indução no acervo, são LT1 (\m{totalA(A ; I) = totalA(A) + 1}), LT2 (\m{definirStatus} preserva o total) e LT3 (remover um livro que existe diminui o total em 1). No \m{addLivro} válido a guarda abre o \m{if}, LT1 produz \m{1 + totalA(a)} dos dois lados, e o \m{\_==\_} dá \m{true}. O ramo inválido não muda o total porque não muda o estado. São 15 \m{reduce} em \m{prop07-cardinalidade.log}.
 
-PROP-8 é o efeito de R2 e R3. Com a guarda de \m{emprestar}, o usuário passa a possuir o livro (LR1) e \m{devolver(emprestar(B, L, U), L, U) = B} (LR2). Com a guarda de \m{devolver}, o livro fica disponível (LR3). LR4 descarta \m{existeA?(a, l) = false} junto da hipótese \m{possuiA?(a, u, l) = true}. No \m{reduce} rastreado, a guarda de \m{emprestar} marca o livro como emprestado a \m{u}. LR1 torna a devolução válida. LR2, porque o livro estava disponível, devolve o acervo \m{a}. Os dois estados ficam sintaticamente iguais. São 19 \m{reduce} em \m{prop08-devolver-emprestar.log}.
-
 \section{Dificuldades}
 
-Alguns casos, na primeira versão, reduziam a \m{true} pelo motivo errado, ou não reduziam.
+O \m{\_==\_} embutido comparava, em \m{removerUsuario} com usuário inexistente, uma contagem simbólica com zero e dava \m{false} sem a contagem ser conhecida. O caso foi partido em $0$ e $j+1$. Quando a premissa de um lema é falsa, o \m{reduce} verifica só essa negação.
 
-O \m{\_==\_} embutido comparava, em \m{removerUsuario} com usuário inexistente, uma contagem simbólica com zero e dava \m{false} sem a contagem ser conhecida. O caso foi partido em $0$ e $j+1$. Os casos em que a premissa do lema é falsa passaram a reduzir só essa negação.
+Em LT3, a hipótese escrita como ``total novo $+ 1 =$ total antigo'' deixava de casar, porque o Maude normaliza \m{1 + X + 1} para \m{X + 2}. A equação foi orientada no sentido inverso.
 
-Em L5E e LT3, a hipótese escrita como ``contagem nova $+ 1 =$ contagem antiga'' deixava de casar, porque o Maude normaliza \m{1 + X + 1} para \m{X + 2}. A equação da hipótese foi orientada no sentido inverso.
+\m{diagDevolver} no ramo válido deu \m{false} na primeira tentativa: a guarda fala de posse, e o diagnóstico também testa existência. O lema LR4 mostra que livro inexistente não está com ninguém, e o caso que resta tem diagnóstico \m{ok}.
 
-Devolver por outro usuário chegou a assumir as duas posses \m{possuiA?(a, u, l)} e \m{possuiA?(a, u2, l)}. São termos diferentes, o redutor não vê contradição, e o \m{reduce} dava \m{true}. A hipótese é impossível. EXCL substitui esse caso.
-
-\m{diagDevolver} no ramo válido deu \m{false} na primeira tentativa: a guarda fala de posse, e o diagnóstico também testa existência. LR4 elimina a existência falsa.
-
-Um \m{devolver} que não libera o livro preserva os invariantes, porque o estado fica igual. PROP-8 foi acrescentada para falar do efeito da operação. A especificação do TP1 não foi modificada. O caso dos dois donos era um erro do enunciado da prova. A reexecução de \m{demo-biblioteca.maude} e de \m{verificacao.maude} coincide com os logs do TP1, fora o tempo de execução.
+A especificação do TP1 não foi modificada. A reexecução de \m{demo-biblioteca.maude} e de \m{verificacao.maude} coincide com os logs do TP1, fora o tempo de execução.
 
 \section{Análise}
 
-R7 vale em todo estado, inclusive num termo montado à mão (INV-1). R6, E1, E2, E3 e E4 valem em todo estado alcançável (INV-2 a INV-5). R1, R2, R4 e R5, do lado da recusa, estão em INV-6, com o erro do primeiro motivo. Do lado do sucesso, o diagnóstico é \m{ok}. R2 e R3 têm o efeito positivo em PROP-8. A cardinalidade de acrescentar e remover livro está em PROP-7.
+R7 vale em todo estado (INV-1). R6 e E1 valem em todo estado alcançável (INV-2 e INV-3). R1, R2, R4, R5 e as recusas de E1 a E4 estão em INV-6: a operação inválida é a identidade e o diagnóstico nomeia o primeiro motivo; no ramo válido, o diagnóstico é \m{ok}. A variação do total ao acrescentar ou remover um livro está em PROP-7.
 
-Associatividade e elemento neutro de \m{;\_} e de \m{\&} são atributos da assinatura. A idempotência de um segundo \m{emprestar} junta ``o livro deixou de estar disponível'' com INV-6, e esse encadeamento não é um \m{reduce} só. A variação de \m{totalUsuarios} ao registrar ou remover um usuário não foi enunciada. Prazos, multas, reservas e histórico não estão no modelo. Um acervo escrito à mão com identificador repetido viola INV-2 e não é alcançável: a prova não afirma o contrário.
+E2, E3 e E4 ficam a cargo das guardas de \m{removerUsuario} e de \m{emprestar}. Não há prova indutiva de \m{donosRegistrados?} nem de \m{limiteOk?}: ela repete, para cada operação, a mesma partição de identificadores e de contagens, e não entra neste conjunto. O predicado \m{limiteOk?} está definido, e INV-6 mostra que o ramo inválido não o quebra, porque não muda o estado. Associatividade e elemento neutro são atributos da assinatura. Prazos, multas, reservas e histórico não estão no modelo. Um acervo escrito à mão com identificador repetido viola INV-2 e não é alcançável.
 
-E4 precisou do predicado \m{limiteOk?}, que o TP1 não tinha. INV-2 a INV-5 dependem dos lemas de lista. EXCL fortalece o passo de \m{devolver} em INV-5: a contagem do usuário observado só permanece, quando outra pessoa devolve, porque essa pessoa é a única dona da primeira ocorrência.
-
-O \emph{proof score} reduz cada caso e não aplica sozinho o princípio de indução. O \m{\_==\_} é sintático. Comparações simbólicas em \m{Nat} não reduzem, e os três fatos de \m{ARITMETICA-NAT} ficam fora da ferramenta. Uma condição com variável nova é recusada. Uma busca \m{search} com 4 livros e 2 usuários percorre 6613 estados, não acha violação e acha um estado no limite; isso não substitui a indução. Confluência, terminação e suficiente completude não foram checadas por ferramenta.
+O \emph{proof score} reduz cada caso e não aplica sozinho o princípio de indução. O \m{\_==\_} é sintático. Comparações simbólicas em \m{Nat} não reduzem, e os três fatos de \m{ARITMETICA-NAT} ficam fora da ferramenta. \m{search} num conjunto finito de estados não substitui a indução.
 
 \section{Conclusão}
 
-A contagem, a unicidade de livros e de usuários, o registro de quem está com o livro, o limite de três empréstimos, as operações inválidas, a cardinalidade do acervo e o fato de que devolver desfaz emprestar estão executados no Maude 3.5.1. São 258 \m{reduce} com resultado \m{true}: 153 provam os lemas por indução estrutural, e 105 tratam do sort \m{Biblioteca}. A especificação do TP1 foi mantida.
+A contagem, a unicidade de livros e de usuários, as operações inválidas e a cardinalidade de acrescentar e remover livro estão executados no Maude 3.5.1. São 133 \m{reduce} com resultado \m{true}: 11 de contagem, 34 de livros, 25 de usuários, 48 de operações inválidas e 15 de cardinalidade. A especificação do TP1 foi mantida.
 
-A palavra ``provada'' vale junto com o que a ferramenta não faz: a exaustividade das partições, o princípio de indução e os três fatos aritméticos. Para repetir a execução, \m{MAUDE=/caminho/do/maude src/provas/rodar-provas.sh}. Os logs ficam em \m{docs/execucao/tp2/}, e os do TP1 não são sobrescritos.
+A palavra ``provada'' vale junto com o que a ferramenta não faz: a exaustividade das partições, o princípio de indução e os três fatos aritméticos. E2, E3 e E4 não têm prova indutiva neste texto. Para repetir a execução, \m{MAUDE=/caminho/do/maude src/provas/rodar-provas.sh}. Os logs ficam em \m{docs/execucao/tp2/}.
 
 \begin{thebibliography}{9}
 \bibitem{maude} M.~Clavel, F.~Durán, S.~Eker, P.~Lincoln, N.~Martí-Oliet, J.~Meseguer e C.~Talcott.

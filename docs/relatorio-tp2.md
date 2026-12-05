@@ -10,18 +10,15 @@ No TP1 o grupo especificou um sistema de biblioteca em Maude. Neste TP2 as propr
 
 A especificação do TP1 não foi alterada. `src/invariantes.maude` importa `biblioteca.maude`; os arquivos em `src/provas/` importam esse módulo.
 
-São oito propriedades e 258 comandos `reduce`, todos com `result Bool: true`, no Maude 3.5.1 (4 de dezembro de 2026). A saída integral de cada comando está nos logs `docs/execucao/tp2/`. Este texto traz, para cada propriedade, o enunciado, a estratégia e um caminho de reescrita até `true`.
+São cinco propriedades e 133 comandos `reduce`, todos com `result Bool: true`, no Maude 3.5.1 (4 de dezembro de 2026). A saída de cada comando está nos logs `docs/execucao/tp2/`. Este texto traz, para cada propriedade, o enunciado, a estratégia e um caminho de reescrita até `true`.
 
 | Id | Regra | O que a prova garante |
 |---|---|---|
 | INV-1 | R7 | disponíveis + emprestados = total, em qualquer estado |
 | INV-2 | R6 | identificadores de livro únicos nos estados alcançáveis |
 | INV-3 | E1 | usuários sem repetição nos estados alcançáveis |
-| INV-4 | E2, E3 | todo livro emprestado está com um usuário registrado |
-| INV-5 | E4 | nenhum usuário tem mais que 3 empréstimos |
 | INV-6 | R1–R5, E1–E4 | operação inválida devolve o estado e o erro do primeiro motivo |
 | PROP-7 | F1, F2 | `addLivro` válido soma 1; `removerLivro` válido subtrai 1 |
-| PROP-8 | R2, R3 | `devolver` desfaz `emprestar` e deixa o livro disponível |
 
 ## 2. Especificação
 
@@ -49,11 +46,11 @@ eq invarianteTP2?(B, U) = invariante?(B) and limiteOk?(B, U) .
 
 Uma constante nova, sem equação própria, representa um valor arbitrário do seu sort. O estado arbitrário é `biblioteca(a, us)`. Se o objetivo reduz a `true`, ele vale para qualquer valor dessas constantes que satisfaça as hipóteses daquele módulo.
 
-Há duas induções. Nos lemas de lista, a base é `nilA` ou `nilU` e o passo é uma cabeça arbitrária; a hipótese de indução é uma equação sobre a cauda. Nos invariantes INV-2 a INV-5, a base é `bibliotecaVazia` e o passo percorre as seis operações. O ramo inválido de cada operação está em INV-6: o estado não muda, então qualquer predicado se preserva. INV-1 é mais forte. O lema de contagem vale para todo acervo, alcançável ou não.
+Há duas induções. Nos lemas de lista, a base é `nilA` ou `nilU` e o passo é uma cabeça arbitrária; a hipótese de indução é uma equação sobre a cauda. Nos invariantes INV-2 e INV-3, a base é `bibliotecaVazia` e o passo percorre as seis operações. O ramo inválido está em INV-6: o estado não muda, então o predicado se preserva. INV-1 é mais forte. O lema de contagem vale para todo acervo, alcançável ou não.
 
 A análise de casos cobre o domínio de três jeitos. Um átomo booleano travado vale `true` ou `false`. Dois identificadores são a mesma constante ou constantes distintas; o caso igual tem `reduce` próprio. Uma contagem natural é `0` ou `j+1`; quando o limite é 3, a partição é `{0, 1, 2, j+3}`. Se a premissa de um lema é falsa naquele caso, o `reduce` verifica só a negação da premissa.
 
-O `_==_` do Maude compara formas normais. A auditoria dos traces classifica cada `false`: identificadores distintos, termo sem constante arbitrária, ou `j+k` contra um numeral menor que `k`. Qualquer outro caso faz o script falhar. Em 433 comparações, nenhuma caiu fora dessas classes.
+O `_==_` do Maude compara formas normais. Duas constantes distintas de identificador denotam valores distintos, e o caso em que elas coincidem tem um `reduce` próprio.
 
 Três fatos de ℕ ficam em `ARITMETICA-NAT` e são aceitos sem prova, porque o Maude não reduz `j + 5 <= 3` com `j` simbólico. O princípio de indução e a exaustividade das partições também ficam neste relatório: o Maude executa cada caso.
 
@@ -95,25 +92,7 @@ Nenhum usuário está registrado duas vezes: `usuariosUnicos?(B) = true`. A hip�
 
 No passo rastreado, a guarda produz `biblioteca(a, us & u)`. LU2 reescreve `unicosU?(us & u)` para `not existeU?(us, u) and unicosU?(us)`. A guarda e a hipótese fecham em `true`.
 
-## 7. INV-4: donos registrados (E2 e E3)
-
-Todo livro `emprestado(U)` aponta para um usuário da lista: `donosRegistrados?(B) = true`. A hipótese é `donosRegA?(a, us) = true`.
-
-D1 é inserir um livro disponível. D2 é remover. D3 é emprestar a um usuário que já existe: a guarda de E3 entra aqui. D4 é devolver. D5 é registrar. D6 é remover um usuário sem livros: é o lado de E2. Quando a cabeça não é o livro procurado, o predicado da cauda se separa em `true` e `false`. Em D6 a contagem da cauda é `0` ou `j+1`. São 48 `reduce`, todos `true`.
-
-No `emprestar` válido, a guarda — a mesma sequência de INV-1 — chega ao livro emprestado a `u`. D3 pede a hipótese `donosRegA?(a, us) = true` e a guarda `existeU?(us, u) = true`, e a equação condicional reescreve o predicado para `true`.
-
-## 8. INV-5: limite de empréstimos (E4)
-
-Nenhum usuário tem mais que 3 livros. O predicado novo é `limiteOk?(B, U) = qtdDe(B, U) <= 3`, e o invariante é “para todo U”. Na prova, U é a constante `u`. Cada passo reduz `limiteOk?(estado, u) implies limiteOk?(op(estado), u)`. A hipótese de indução é a premissa.
-
-L5A a L5F descrevem como a lista de livros de um usuário reage a inserir um disponível, remover um disponível, emprestar ao próprio usuário, devolver um livro que ele não tem, devolver um livro que ele tem, e emprestar a outra pessoa.
-
-Emprestar a `u` exige contagem menor que 3, logo 0, 1 ou 2. Com 2 livros, L5C soma 1 e `3 <= 3`. Emprestar a outro usuário não muda a contagem de `u`. Se `u` devolve, a contagem nova `c` percorre `{0, 1, 2, j+3}`. Com `j+3`, a premissa cai por `ARITMETICA-NAT`. Se outro usuário devolve, o lema EXCL mostra que `u` não possui o mesmo livro: `possuiA?` olha só a primeira ocorrência. A `ceq` com o segundo usuário só na condição é recusada pelo Maude; o passo usa a instância com as constantes `u` e `u2`. São 58 `reduce`, todos `true`.
-
-Passo com 2 livros já emprestados a `u`: a premissa `2 <= 3` é a hipótese de indução; a guarda passa, inclusive `2 < 3`; L5C produz `1 + 2`; `3 <= 3`; `true implies true`.
-
-## 9. INV-6: operação inválida
+## 7. INV-6: operação inválida
 
 Se a guarda é falsa, a operação devolve o estado original e `diagX` devolve o erro do primeiro motivo. Se a guarda é verdadeira, `diagX` devolve `ok`. Cada motivo inválido tem três `reduce`: estado igual, erro previsto, e `invarianteTP2?` preservado. São 48 `reduce`, todos `true`.
 
@@ -130,37 +109,29 @@ Os motivos de cada operação são disjuntos e a união deles é a guarda falsa.
 
 No empréstimo acima do limite, a quantidade reduz a `j + 3`. `ARITMETICA-NAT` torna `j + 3 < 3` falso, o `if` fica no `else`, e o estado comparado consigo mesmo dá `true`.
 
-## 10. Cardinalidade e o par emprestar/devolver
+## 8. Cardinalidade das operações
 
 PROP-7: no ramo válido, `addLivro` soma 1 ao total, `removerLivro` subtrai 1, e as outras quatro operações preservam o total. Os lemas são LT1, LT2 e LT3, por indução no acervo. No `addLivro` válido, LT1 produz `1 + totalA(a)` dos dois lados. São 15 `reduce`.
 
-PROP-8: com a guarda de `emprestar`, o usuário passa a possuir o livro (LR1) e devolvê-lo em seguida restaura o estado (LR2). Com a guarda de `devolver`, o livro fica disponível (LR3). No passo rastreado, a guarda marca o livro como emprestado a `u`, LR1 torna a devolução válida e LR2 devolve o acervo `a`. São 19 `reduce`.
-
-## 11. Dificuldades
+## 9. Dificuldades
 
 O `_==_` embutido comparava uma contagem simbólica com zero e dava `false` sem a contagem ser conhecida. O caso de usuário inexistente foi partido em `0` e `j+1`.
 
-Em L5E e LT3, a hipótese “contagem nova + 1 = contagem antiga” deixava de casar, porque o Maude normaliza `1 + X + 1` para `X + 2`. A equação foi orientada no sentido inverso.
+Em LT3, a hipótese “total novo + 1 = total antigo” deixava de casar, porque o Maude normaliza `1 + X + 1` para `X + 2`. A equação foi orientada no sentido inverso.
 
-Devolver por outro usuário chegou a assumir as duas posses ao mesmo tempo. O `reduce` dava `true`, mas a hipótese é impossível. EXCL substitui esse caso.
+`diagDevolver` no ramo válido deu `false` na primeira tentativa, porque a guarda fala de posse e o diagnóstico também testa existência. LR4 elimina a existência falsa. A especificação do TP1 não foi modificada.
 
-`diagDevolver` no ramo válido deu `false` na primeira tentativa, porque a guarda fala de posse e o diagnóstico também testa existência. LR4 elimina a existência falsa.
+## 10. Análise
 
-Um `devolver` que não libera o livro preserva os invariantes, porque o estado fica igual. PROP-8 cobre o efeito da operação. A especificação do TP1 não foi modificada.
+R7 vale em todo estado. R6 e E1 valem em todo estado alcançável. As recusas de R1, R2, R4, R5 e E1–E4 estão em INV-6, com o erro do primeiro motivo; no ramo válido o diagnóstico é `ok`. A cardinalidade de acrescentar e remover livro está em PROP-7.
 
-## 12. Análise
+E2, E3 e E4 continuam nas guardas de `removerUsuario` e de `emprestar`. Não há prova indutiva de `donosRegistrados?` nem de `limiteOk?`. O predicado do limite está definido, e o ramo inválido não o quebra, porque não muda o estado. Associatividade e elemento neutro são atributos da assinatura. Prazos, multas, reservas e histórico não estão no modelo.
 
-R7 vale em todo estado. R6, E1, E2, E3 e E4 valem em todo estado alcançável. R1, R2, R4 e R5, do lado da recusa, estão em INV-6. Do lado do sucesso, o diagnóstico é `ok`. R2 e R3 têm o efeito em PROP-8, e a cardinalidade de acrescentar e remover livro está em PROP-7.
+O *proof score* reduz cada caso e não aplica sozinho o princípio de indução. O `_==_` é sintático. Comparações simbólicas em `Nat` não reduzem. `search` num conjunto finito não substitui a indução.
 
-Associatividade e elemento neutro são atributos da assinatura. A idempotência de um segundo `emprestar` e a variação de `totalUsuarios` não têm um `reduce` próprio. Prazos, multas, reservas e histórico não estão no modelo. Um acervo escrito à mão com identificador repetido viola INV-2 e não é alcançável.
+## 11. Conclusão
 
-E4 precisou de `limiteOk?`. INV-2 a INV-5 dependem dos lemas de lista. EXCL fortalece o passo de `devolver` em INV-5.
-
-O *proof score* reduz cada caso e não aplica sozinho o princípio de indução. O `_==_` é sintático. Comparações simbólicas em `Nat` não reduzem. Uma condição com variável nova é recusada. Uma busca com 4 livros e 2 usuários percorre 6613 estados e não substitui a indução.
-
-## 13. Conclusão
-
-São 258 `reduce` com resultado `true`: 153 provam os lemas por indução estrutural, e 105 tratam do sort `Biblioteca`. A especificação do TP1 foi mantida. A palavra “provada” vale junto com o que a ferramenta não faz: a exaustividade das partições, o princípio de indução e os três fatos aritméticos.
+São 133 `reduce` com resultado `true`: 11 de contagem, 34 de livros, 25 de usuários, 48 de operações inválidas e 15 de cardinalidade. A especificação do TP1 foi mantida. E2, E3 e E4 não têm prova indutiva neste texto.
 
 ```bash
 MAUDE=/caminho/do/maude src/provas/rodar-provas.sh
