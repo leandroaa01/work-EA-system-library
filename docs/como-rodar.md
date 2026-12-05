@@ -166,3 +166,13 @@ Para desligar: `set trace off .`.
 | Sorts e operadores como o Maude os enxerga | `docs/execucao/assinatura.txt` |
 | Relatório para entrega (PDF, 11 páginas) | `docs/relatorio.pdf` |
 | Fonte do relatório (Markdown) | `docs/relatorio.md` |
+| Provas do TP2 (*proof scores*) | `src/provas/`, relatório em `docs/relatorio-tp2.pdf` (fonte `docs/relatorio-tp2.tex`) |
+| Logs das provas do TP2 | `docs/execucao/tp2/` |
+
+## 8. Provas do TP2
+
+```bash
+MAUDE=/caminho/do/maude src/provas/rodar-provas.sh
+```
+
+Esse comando executa os 8 arquivos de prova, audita o uso do `_==_` e roda as buscas complementares, a regressão do TP1 e o teste de mutantes. Os logs vão para `docs/execucao/tp2/`, e os logs do TP1 não são tocados. O código de saída é 0 só se tudo conferir. Um arquivo isolado roda com `cd src/provas && maude -no-banner inv01-contagem.maude < /dev/null`, e todo `reduce` dele deve dar `result Bool: true`.

@@ -1,0 +1,168 @@
+# Comparações _==_ (false) e _=/=_ (true) feitas pelo Maude nos proof scores.
+# Categorias: B ids distintos; C termos sem constantes arbitrárias;
+# D j + k contra numeral menor que k; E não aceito (falha).
+# colunas: categoria, arquivo, módulo, comparação, resultado
+# inv01-contagem: 12 comparações; 12 com lados idênticos; B=0 C=0 D=0 E=0
+B	inv02-ids-livros	CONSTANTES	li == l	false
+B	inv02-ids-livros	CONSTANTES	li == l	false
+B	inv02-ids-livros	LA1-PASSO	li == l	false
+B	inv02-ids-livros	LA1-PASSO	li == l	false
+B	inv02-ids-livros	LA1-PASSO	lx == l	false
+B	inv02-ids-livros	LA1-PASSO	lx == l	false
+B	inv02-ids-livros	LA1-PASSO	li == l	false
+B	inv02-ids-livros	LA1-PASSO	li == l	false
+B	inv02-ids-livros	LA1-PASSO	li == l	false
+B	inv02-ids-livros	LA1-PASSO	li == l	false
+B	inv02-ids-livros	LA1-PASSO	li == l	false
+B	inv02-ids-livros	LA1-PASSO	lx == l	false
+B	inv02-ids-livros	LA1-PASSO	lx == l	false
+B	inv02-ids-livros	LA1-PASSO	li == l	false
+B	inv02-ids-livros	LA2-PASSO	li == lx	false
+B	inv02-ids-livros	LA2-PASSO	lx == li	false
+B	inv02-ids-livros	LA3-PASSO	l == l2	false
+B	inv02-ids-livros	LA3-PASSO	l == l2	false
+B	inv02-ids-livros	LA3-PASSO	l2 == l	false
+B	inv02-ids-livros	LA3-PASSO	lx == l	false
+B	inv02-ids-livros	LA3-PASSO	lx == l	false
+B	inv02-ids-livros	LA3-PASSO	lx == l	false
+B	inv02-ids-livros	LA3-PASSO	lx == l	false
+B	inv02-ids-livros	LA3-PASSO	lx == l2	false
+B	inv02-ids-livros	LA3-PASSO	lx == l2	false
+B	inv02-ids-livros	LA4-PASSO	lx == l	false
+B	inv02-ids-livros	LA5-PASSO	l == l2	false
+B	inv02-ids-livros	LA5-PASSO	l2 == l	false
+B	inv02-ids-livros	LA5-PASSO	l == l2	false
+B	inv02-ids-livros	LA5-PASSO	lx == l	false
+B	inv02-ids-livros	LA5-PASSO	l == l2	false
+B	inv02-ids-livros	LA5-PASSO	lx == l2	false
+B	inv02-ids-livros	LA5-PASSO	lx == l2	false
+B	inv02-ids-livros	LA6-PASSO-T	lx == l	false
+B	inv02-ids-livros	LA6-PASSO-T	l == lx	false
+B	inv02-ids-livros	LA6-PASSO-F	lx == l	false
+B	inv02-ids-livros	LA6-PASSO-F	l == lx	false
+# inv02-ids-livros: 84 comparações; 47 com lados idênticos; B=37 C=0 D=0 E=0
+B	inv03-ids-usuarios	CONSTANTES	u == u2	false
+B	inv03-ids-usuarios	CONSTANTES	u == u2	false
+B	inv03-ids-usuarios	LU1-PASSO	u == u2	false
+B	inv03-ids-usuarios	LU1-PASSO	u == u2	false
+B	inv03-ids-usuarios	LU1-PASSO	u == u2	false
+B	inv03-ids-usuarios	LU1-PASSO	u == u2	false
+B	inv03-ids-usuarios	LU1-PASSO	u == u2	false
+B	inv03-ids-usuarios	LU1-PASSO	u == u2	false
+B	inv03-ids-usuarios	LU1-PASSO	ux == u	false
+B	inv03-ids-usuarios	LU1-PASSO	ux == u	false
+B	inv03-ids-usuarios	LU1-PASSO	u == u2	false
+B	inv03-ids-usuarios	LU1-PASSO	ux == u2	false
+B	inv03-ids-usuarios	LU1-PASSO	ux == u2	false
+B	inv03-ids-usuarios	LU1-PASSO	u == u2	false
+B	inv03-ids-usuarios	LU2-PASSO	u == ux	false
+B	inv03-ids-usuarios	LU2-PASSO	ux == u	false
+B	inv03-ids-usuarios	LU3-PASSO	u == u2	false
+B	inv03-ids-usuarios	LU3-PASSO	u2 == u	false
+B	inv03-ids-usuarios	LU3-PASSO	u == u2	false
+B	inv03-ids-usuarios	LU3-PASSO	ux == u	false
+B	inv03-ids-usuarios	LU3-PASSO	u == u2	false
+B	inv03-ids-usuarios	LU3-PASSO	ux == u2	false
+B	inv03-ids-usuarios	LU3-PASSO	ux == u2	false
+B	inv03-ids-usuarios	LU4-PASSO-T	ux == u	false
+B	inv03-ids-usuarios	LU4-PASSO-T	u == ux	false
+B	inv03-ids-usuarios	LU4-PASSO-F	ux == u	false
+B	inv03-ids-usuarios	LU4-PASSO-F	u == ux	false
+# inv03-ids-usuarios: 58 comparações; 31 com lados idênticos; B=27 C=0 D=0 E=0
+B	inv04-emprestimos	D2-PASSO-T	lx == l	false
+B	inv04-emprestimos	D2-PASSO-T	lx == l	false
+B	inv04-emprestimos	D2-PASSO-F	lx == l	false
+B	inv04-emprestimos	D2-PASSO-F	lx == l	false
+B	inv04-emprestimos	D3-PASSO-T	lx == l	false
+B	inv04-emprestimos	D3-PASSO-T	lx == l	false
+B	inv04-emprestimos	D3-PASSO-F	lx == l	false
+B	inv04-emprestimos	D3-PASSO-F	lx == l	false
+B	inv04-emprestimos	D4-PASSO-T	lx == l	false
+B	inv04-emprestimos	D4-PASSO-T	lx == l	false
+B	inv04-emprestimos	D4-PASSO-F	lx == l	false
+B	inv04-emprestimos	D4-PASSO-F	lx == l	false
+B	inv04-emprestimos	D5-PASSO-T	u == ux	false
+B	inv04-emprestimos	D5-PASSO-F	u == ux	false
+C	inv04-emprestimos	D6-PASSO-0T	1 == 0	false
+B	inv04-emprestimos	D6-PASSO-0T	ux == u	false
+B	inv04-emprestimos	D6-PASSO-0T	u == ux	false
+C	inv04-emprestimos	D6-PASSO-0F	1 == 0	false
+B	inv04-emprestimos	D6-PASSO-0F	ux == u	false
+B	inv04-emprestimos	D6-PASSO-0F	u == ux	false
+D	inv04-emprestimos	D6-PASSO-1	j + 1 == 0	false
+D	inv04-emprestimos	D6-PASSO-1	j + 2 == 0	false
+B	inv04-emprestimos	D6-PASSO-1	ux == u	false
+D	inv04-emprestimos	D6-PASSO-1	j + 1 == 0	false
+B	inv04-emprestimos	D6-PASSO-1	u == ux	false
+# inv04-emprestimos: 48 comparações; 23 com lados idênticos; B=20 C=2 D=3 E=0
+B	inv05-limite	L5B-PASSO	ux == u	false
+B	inv05-limite	L5B-PASSO-T	lx == l	false
+B	inv05-limite	L5B-PASSO-T	lx == l	false
+B	inv05-limite	L5B-PASSO-F	lx == l	false
+C	inv05-limite	CONSTANTES	0 == 1	false
+B	inv05-limite	L5C-PASSO	ux == u	false
+B	inv05-limite	L5C-PASSO-T	lx == l	false
+B	inv05-limite	L5C-PASSO-T	lx == l	false
+B	inv05-limite	L5C-PASSO-T	lx == l	false
+B	inv05-limite	L5C-PASSO-T	lx == l	false
+B	inv05-limite	L5C-PASSO-T	lx == l	false
+B	inv05-limite	L5C-PASSO-T	lx == l	false
+B	inv05-limite	L5C-PASSO-T	ux == u	false
+B	inv05-limite	L5C-PASSO-T	ux == u	false
+B	inv05-limite	L5C-PASSO-F	lx == l	false
+B	inv05-limite	L5D-PASSO	ux == u	false
+B	inv05-limite	L5D-PASSO	ux == u	false
+B	inv05-limite	L5D-PASSO-F	lx == l	false
+B	inv05-limite	L5D-PASSO-F	lx == l	false
+B	inv05-limite	L5D-PASSO-T	lx == l	false
+C	inv05-limite	CONSTANTES	1 == 0	false
+B	inv05-limite	L5E-PASSO	ux == u	false
+B	inv05-limite	L5E-PASSO-T	lx == l	false
+B	inv05-limite	L5E-PASSO-T	lx == l	false
+B	inv05-limite	L5E-PASSO-T	lx == l	false
+B	inv05-limite	L5E-PASSO-T	lx == l	false
+B	inv05-limite	L5E-PASSO-T	lx == l	false
+B	inv05-limite	L5E-PASSO-T	lx == l	false
+B	inv05-limite	L5E-PASSO-T	ux == u	false
+B	inv05-limite	L5E-PASSO-T	ux == u	false
+B	inv05-limite	L5E-PASSO-F	lx == l	false
+B	inv05-limite	L5F-PASSO	u2 == u	false
+B	inv05-limite	L5F-PASSO	u2 == u	false
+B	inv05-limite	L5F-PASSO	ux == u	false
+B	inv05-limite	L5F-PASSO-T	lx == l	false
+B	inv05-limite	L5F-PASSO-T	lx == l	false
+B	inv05-limite	L5F-PASSO-F	lx == l	false
+B	inv05-limite	EXCL-PASSO	u == u2	false
+B	inv05-limite	EXCL-PASSO	u2 == u	false
+B	inv05-limite	EXCL-PASSO	ux == u2	false
+B	inv05-limite	EXCL-PASSO-T	lx == l	false
+B	inv05-limite	EXCL-PASSO-T	lx == l	false
+B	inv05-limite	EXCL-PASSO-F	lx == l	false
+B	inv05-limite	INV5-EMP-U2	u2 == u	false
+# inv05-limite: 107 comparações; 63 com lados idênticos; B=42 C=2 D=0 E=0
+D	inv06-operacoes-invalidas	INV6-REMU-1B	j + 1 == 0	false
+D	inv06-operacoes-invalidas	INV6-REMU-1B	j + 1 == 0	false
+D	inv06-operacoes-invalidas	INV6-REMU-2	j + 1 == 0	false
+D	inv06-operacoes-invalidas	INV6-REMU-2	j + 1 =/= 0	true
+D	inv06-operacoes-invalidas	INV6-REMU-2	j + 1 == 0	false
+# inv06-operacoes-invalidas: 68 comparações; 63 com lados idênticos; B=0 C=0 D=5 E=0
+B	prop07-cardinalidade	LT2-PASSO	lx == l	false
+C	prop07-cardinalidade	CONSTANTES	1 == 0	false
+B	prop07-cardinalidade	LT3-PASSO-T	lx == l	false
+B	prop07-cardinalidade	LT3-PASSO-T	lx == l	false
+B	prop07-cardinalidade	LT3-PASSO-F	lx == l	false
+# prop07-cardinalidade: 22 comparações; 17 com lados idênticos; B=4 C=1 D=0 E=0
+B	prop08-devolver-emprestar	LR1-PASSO	lx == l	false
+B	prop08-devolver-emprestar	LR1-PASSO	lx == l	false
+B	prop08-devolver-emprestar	LR1-PASSO	lx == l	false
+B	prop08-devolver-emprestar	LR2-PASSO-T	lx == l	false
+B	prop08-devolver-emprestar	LR2-PASSO-T	lx == l	false
+B	prop08-devolver-emprestar	LR2-PASSO-T	lx == l	false
+B	prop08-devolver-emprestar	LR2-PASSO-F	lx == l	false
+B	prop08-devolver-emprestar	LR3-PASSO	lx == l	false
+B	prop08-devolver-emprestar	LR3-PASSO	lx == l	false
+B	prop08-devolver-emprestar	LR3-PASSO	lx == l	false
+B	prop08-devolver-emprestar	LR4-PASSO-T	lx == l	false
+B	prop08-devolver-emprestar	LR4-PASSO-F	lx == l	false
+B	prop08-devolver-emprestar	LR4-PASSO-F	lx == l	false
+# prop08-devolver-emprestar: 34 comparações; 21 com lados idênticos; B=13 C=0 D=0 E=0

@@ -1,0 +1,861 @@
+==========================================
+reduce in CONSTANTES : livrosDeA(item(l, t, disponivel), u) == livrosDeA(nilA,
+    u) .
+rewrites: 6 in 0ms cpu (0ms real) (1000000 rewrites/second)
+result Bool: true
+==========================================
+reduce in L5A-PASSO : livrosDeA(ix ; ac ; item(l, t, disponivel), u) ==
+    livrosDeA(ix ; ac, u) .
+rewrites: 4 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : disponivelA?(nilA, l) implies livrosDeA(removerA(nilA,
+    l), u) == livrosDeA(nilA, u) .
+rewrites: 10 in 0ms cpu (0ms real) (3333333 rewrites/second)
+result Bool: true
+==========================================
+reduce in L5B-PASSO : disponivelA?(item(l, tx, disponivel) ; ac, l) implies
+    livrosDeA(removerA(item(l, tx, disponivel) ; ac, l), u) == livrosDeA(item(
+    l, tx, disponivel) ; ac, u) .
+rewrites: 18 in 0ms cpu (0ms real) (18000000 rewrites/second)
+result Bool: true
+==========================================
+reduce in L5B-PASSO : disponivelA?(item(l, tx, emprestado(ux)) ; ac, l) implies
+    livrosDeA(removerA(item(l, tx, emprestado(ux)) ; ac, l), u) == livrosDeA(
+    item(l, tx, emprestado(ux)) ; ac, u) .
+rewrites: 19 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5B-PASSO-T : disponivelA?(item(lx, tx, sx) ; ac, l) implies
+    livrosDeA(removerA(item(lx, tx, sx) ; ac, l), u) == livrosDeA(item(lx, tx,
+    sx) ; ac, u) .
+rewrites: 19 in 0ms cpu (0ms real) (6333333 rewrites/second)
+result Bool: true
+==========================================
+reduce in L5B-PASSO-F : not disponivelA?(item(lx, tx, sx) ; ac, l) .
+rewrites: 7 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : disponivelA?(nilA, l) implies totalA(livrosDeA(
+    definirStatus(nilA, l, emprestado(u)), u)) == 1 + totalA(livrosDeA(nilA,
+    u)) .
+rewrites: 13 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5C-PASSO : disponivelA?(item(l, tx, disponivel) ; ac, l) implies
+    totalA(livrosDeA(definirStatus(item(l, tx, disponivel) ; ac, l, emprestado(
+    u)), u)) == 1 + totalA(livrosDeA(item(l, tx, disponivel) ; ac, u)) .
+rewrites: 24 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5C-PASSO : disponivelA?(item(l, tx, emprestado(ux)) ; ac, l) implies
+    totalA(livrosDeA(definirStatus(item(l, tx, emprestado(ux)) ; ac, l,
+    emprestado(u)), u)) == 1 + totalA(livrosDeA(item(l, tx, emprestado(ux)) ;
+    ac, u)) .
+rewrites: 25 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5C-PASSO-T : disponivelA?(item(lx, tx, disponivel) ; ac, l) implies
+    totalA(livrosDeA(definirStatus(item(lx, tx, disponivel) ; ac, l,
+    emprestado(u)), u)) == 1 + totalA(livrosDeA(item(lx, tx, disponivel) ; ac,
+    u)) .
+rewrites: 23 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5C-PASSO-T : disponivelA?(item(lx, tx, emprestado(u)) ; ac, l)
+    implies totalA(livrosDeA(definirStatus(item(lx, tx, emprestado(u)) ; ac, l,
+    emprestado(u)), u)) == 1 + totalA(livrosDeA(item(lx, tx, emprestado(u)) ;
+    ac, u)) .
+rewrites: 29 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5C-PASSO-T : disponivelA?(item(lx, tx, emprestado(ux)) ; ac, l)
+    implies totalA(livrosDeA(definirStatus(item(lx, tx, emprestado(ux)) ; ac,
+    l, emprestado(u)), u)) == 1 + totalA(livrosDeA(item(lx, tx, emprestado(ux))
+    ; ac, u)) .
+rewrites: 25 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5C-PASSO-F : not disponivelA?(item(lx, tx, sx) ; ac, l) .
+rewrites: 7 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : not possuiA?(nilA, u, l) implies livrosDeA(
+    definirStatus(nilA, l, disponivel), u) == livrosDeA(nilA, u) .
+rewrites: 12 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5D-PASSO : not possuiA?(item(l, tx, disponivel) ; ac, u, l) implies
+    livrosDeA(definirStatus(item(l, tx, disponivel) ; ac, l, disponivel), u) ==
+    livrosDeA(item(l, tx, disponivel) ; ac, u) .
+rewrites: 24 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5D-PASSO : possuiA?(item(l, tx, emprestado(u)) ; ac, u, l) .
+rewrites: 6 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5D-PASSO : not possuiA?(item(l, tx, emprestado(ux)) ; ac, u, l)
+    implies livrosDeA(definirStatus(item(l, tx, emprestado(ux)) ; ac, l,
+    disponivel), u) == livrosDeA(item(l, tx, emprestado(ux)) ; ac, u) .
+rewrites: 26 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5D-PASSO-F : not possuiA?(item(lx, tx, sx) ; ac, u, l) implies
+    livrosDeA(definirStatus(item(lx, tx, sx) ; ac, l, disponivel), u) ==
+    livrosDeA(item(lx, tx, sx) ; ac, u) .
+rewrites: 21 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5D-PASSO-T : possuiA?(item(lx, tx, sx) ; ac, u, l) .
+rewrites: 5 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : possuiA?(nilA, u, l) implies 1 + totalA(livrosDeA(
+    definirStatus(nilA, l, disponivel), u)) == totalA(livrosDeA(nilA, u)) .
+rewrites: 13 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5E-PASSO : not possuiA?(item(l, tx, disponivel) ; ac, u, l) .
+rewrites: 7 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5E-PASSO : possuiA?(item(l, tx, emprestado(u)) ; ac, u, l) implies 1
+    + totalA(livrosDeA(definirStatus(item(l, tx, emprestado(u)) ; ac, l,
+    disponivel), u)) == totalA(livrosDeA(item(l, tx, emprestado(u)) ; ac, u)) .
+rewrites: 25 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5E-PASSO : not possuiA?(item(l, tx, emprestado(ux)) ; ac, u, l) .
+rewrites: 8 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5E-PASSO-T : possuiA?(item(lx, tx, disponivel) ; ac, u, l) implies 1
+    + totalA(livrosDeA(definirStatus(item(lx, tx, disponivel) ; ac, l,
+    disponivel), u)) == totalA(livrosDeA(item(lx, tx, disponivel) ; ac, u)) .
+rewrites: 23 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5E-PASSO-T : possuiA?(item(lx, tx, emprestado(u)) ; ac, u, l)
+    implies 1 + totalA(livrosDeA(definirStatus(item(lx, tx, emprestado(u)) ;
+    ac, l, disponivel), u)) == totalA(livrosDeA(item(lx, tx, emprestado(u)) ;
+    ac, u)) .
+rewrites: 29 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5E-PASSO-T : possuiA?(item(lx, tx, emprestado(ux)) ; ac, u, l)
+    implies 1 + totalA(livrosDeA(definirStatus(item(lx, tx, emprestado(ux)) ;
+    ac, l, disponivel), u)) == totalA(livrosDeA(item(lx, tx, emprestado(ux)) ;
+    ac, u)) .
+rewrites: 25 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5E-PASSO-F : not possuiA?(item(lx, tx, sx) ; ac, u, l) .
+rewrites: 7 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : disponivelA?(nilA, l) implies livrosDeA(definirStatus(
+    nilA, l, emprestado(u2)), u) == livrosDeA(nilA, u) .
+rewrites: 10 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5F-PASSO : disponivelA?(item(l, tx, disponivel) ; ac, l) implies
+    livrosDeA(definirStatus(item(l, tx, disponivel) ; ac, l, emprestado(u2)),
+    u) == livrosDeA(item(l, tx, disponivel) ; ac, u) .
+rewrites: 23 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5F-PASSO : disponivelA?(item(l, tx, emprestado(ux)) ; ac, l) implies
+    livrosDeA(definirStatus(item(l, tx, emprestado(ux)) ; ac, l, emprestado(
+    u2)), u) == livrosDeA(item(l, tx, emprestado(ux)) ; ac, u) .
+rewrites: 24 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5F-PASSO-T : disponivelA?(item(lx, tx, sx) ; ac, l) implies
+    livrosDeA(definirStatus(item(lx, tx, sx) ; ac, l, emprestado(u2)), u) ==
+    livrosDeA(item(lx, tx, sx) ; ac, u) .
+rewrites: 19 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in L5F-PASSO-F : not disponivelA?(item(lx, tx, sx) ; ac, l) .
+rewrites: 7 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : possuiA?(nilA, u2, l) implies not possuiA?(nilA, u, l) .
+rewrites: 9 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in EXCL-PASSO : possuiA?(item(l, tx, disponivel) ; ac, u2, l) implies
+    not possuiA?(item(l, tx, disponivel) ; ac, u, l) .
+rewrites: 17 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in EXCL-PASSO : not possuiA?(item(l, tx, emprestado(u)) ; ac, u2, l) .
+rewrites: 8 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in EXCL-PASSO : possuiA?(item(l, tx, emprestado(u2)) ; ac, u2, l)
+    implies not possuiA?(item(l, tx, emprestado(u2)) ; ac, u, l) .
+*********** equation
+eq possuiA?(I:Item ; A:Acervo, U:IdUsuario, L:IdLivro) = if getId(I:Item) ==
+    L:IdLivro then itemDe?(I:Item, U:IdUsuario) else possuiA?(A:Acervo,
+    U:IdUsuario, L:IdLivro) fi .
+I:Item --> item(l, tx, emprestado(u2))
+A:Acervo --> ac
+U:IdUsuario --> u2
+L:IdLivro --> l
+possuiA?(item(l, tx, emprestado(u2)) ; ac, u2, l)
+--->
+if getId(item(l, tx, emprestado(u2))) == l then itemDe?(item(l, tx, emprestado(
+    u2)), u2) else possuiA?(ac, u2, l) fi
+*********** equation
+eq getId(item(L:IdLivro, T:String, S:Status)) = L:IdLivro .
+L:IdLivro --> l
+T:String --> tx
+S:Status --> emprestado(u2)
+getId(item(l, tx, emprestado(u2)))
+--->
+l
+*********** equation
+(built-in equation for symbol _==_)
+l == l
+--->
+true
+*********** equation
+(built-in equation for symbol if_then_else_fi)
+if true then itemDe?(item(l, tx, emprestado(u2)), u2) else possuiA?(ac, u2, l)
+    fi
+--->
+itemDe?(item(l, tx, emprestado(u2)), u2)
+*********** equation
+eq itemDe?(item(L:IdLivro, T:String, emprestado(U1:IdUsuario)), U:IdUsuario) =
+    U1:IdUsuario == U:IdUsuario .
+L:IdLivro --> l
+T:String --> tx
+U1:IdUsuario --> u2
+U:IdUsuario --> u2
+itemDe?(item(l, tx, emprestado(u2)), u2)
+--->
+u2 == u2
+*********** equation
+(built-in equation for symbol _==_)
+u2 == u2
+--->
+true
+*********** equation
+eq possuiA?(I:Item ; A:Acervo, U:IdUsuario, L:IdLivro) = if getId(I:Item) ==
+    L:IdLivro then itemDe?(I:Item, U:IdUsuario) else possuiA?(A:Acervo,
+    U:IdUsuario, L:IdLivro) fi .
+I:Item --> item(l, tx, emprestado(u2))
+A:Acervo --> ac
+U:IdUsuario --> u
+L:IdLivro --> l
+possuiA?(item(l, tx, emprestado(u2)) ; ac, u, l)
+--->
+if getId(item(l, tx, emprestado(u2))) == l then itemDe?(item(l, tx, emprestado(
+    u2)), u) else possuiA?(ac, u, l) fi
+*********** equation
+eq getId(item(L:IdLivro, T:String, S:Status)) = L:IdLivro .
+L:IdLivro --> l
+T:String --> tx
+S:Status --> emprestado(u2)
+getId(item(l, tx, emprestado(u2)))
+--->
+l
+*********** equation
+(built-in equation for symbol _==_)
+l == l
+--->
+true
+*********** equation
+(built-in equation for symbol if_then_else_fi)
+if true then itemDe?(item(l, tx, emprestado(u2)), u) else possuiA?(ac, u, l) fi
+--->
+itemDe?(item(l, tx, emprestado(u2)), u)
+*********** equation
+eq itemDe?(item(L:IdLivro, T:String, emprestado(U1:IdUsuario)), U:IdUsuario) =
+    U1:IdUsuario == U:IdUsuario .
+L:IdLivro --> l
+T:String --> tx
+U1:IdUsuario --> u2
+U:IdUsuario --> u
+itemDe?(item(l, tx, emprestado(u2)), u)
+--->
+u2 == u
+*********** equation
+(built-in equation for symbol _==_)
+u2 == u
+--->
+false
+*********** equation
+eq not A:Bool = true xor A:Bool .
+A:Bool --> false
+not false
+--->
+true xor false
+*********** equation
+eq false xor A:Bool = A:Bool .
+A:Bool --> true
+true xor false
+--->
+true
+*********** equation
+eq A:Bool implies B:Bool = not (A:Bool xor A:Bool and B:Bool) .
+A:Bool --> true
+B:Bool --> true
+true implies true
+--->
+not (true xor true and true)
+*********** equation
+eq true and A:Bool = A:Bool .
+A:Bool --> true
+true and true
+--->
+true
+*********** equation
+eq A:Bool xor A:Bool = false .
+A:Bool --> true
+true xor true
+--->
+false
+*********** equation
+eq not A:Bool = true xor A:Bool .
+A:Bool --> false
+not false
+--->
+true xor false
+*********** equation
+eq false xor A:Bool = A:Bool .
+A:Bool --> true
+true xor false
+--->
+true
+rewrites: 19 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in EXCL-PASSO : not possuiA?(item(l, tx, emprestado(ux)) ; ac, u2, l) .
+rewrites: 8 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in EXCL-PASSO-T : possuiA?(item(lx, tx, sx) ; ac, u2, l) implies not
+    possuiA?(item(lx, tx, sx) ; ac, u, l) .
+rewrites: 18 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in EXCL-PASSO-F : not possuiA?(item(lx, tx, sx) ; ac, u2, l) .
+rewrites: 7 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : limiteOk?(bibliotecaVazia, u) .
+rewrites: 7 in 0ms cpu (0ms real) (2333333 rewrites/second)
+result Bool: true
+==========================================
+reduce in INV5-ADD : limiteOk?(biblioteca(a, us), u) implies limiteOk?(
+    addLivro(biblioteca(a, us), l, t), u) .
+rewrites: 19 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV5-REML : limiteOk?(biblioteca(a, us), u) implies limiteOk?(
+    removerLivro(biblioteca(a, us), l), u) .
+rewrites: 21 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in VALIDO-REG : limiteOk?(biblioteca(a, us), u) implies limiteOk?(
+    registrarUsuario(biblioteca(a, us), u), u) .
+rewrites: 18 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV5-REG-U2 : limiteOk?(biblioteca(a, us), u) implies limiteOk?(
+    registrarUsuario(biblioteca(a, us), u2), u) .
+rewrites: 18 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in VALIDO-REMU : limiteOk?(biblioteca(a, us), u) implies limiteOk?(
+    removerUsuario(biblioteca(a, us), u), u) .
+rewrites: 24 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV5-REMU-U2 : limiteOk?(biblioteca(a, us), u) implies limiteOk?(
+    removerUsuario(biblioteca(a, us), u2), u) .
+rewrites: 20 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV5-EMP-U-0 : limiteOk?(biblioteca(a, us), u) implies limiteOk?(
+    emprestar(biblioteca(a, us), l, u), u) .
+rewrites: 34 in 0ms cpu (0ms real) (8500000 rewrites/second)
+result Bool: true
+==========================================
+reduce in INV5-EMP-U-1 : limiteOk?(biblioteca(a, us), u) implies limiteOk?(
+    emprestar(biblioteca(a, us), l, u), u) .
+rewrites: 34 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV5-EMP-U-2 : limiteOk?(biblioteca(a, us), u) implies limiteOk?(
+    emprestar(biblioteca(a, us), l, u), u) .
+*********** equation
+eq limiteOk?(B:Biblioteca, U:IdUsuario) = qtdDe(B:Biblioteca, U:IdUsuario) <=
+    limiteEmprestimos .
+B:Biblioteca --> biblioteca(a, us)
+U:IdUsuario --> u
+limiteOk?(biblioteca(a, us), u)
+--->
+qtdDe(biblioteca(a, us), u) <= limiteEmprestimos
+*********** equation
+eq qtdDe(biblioteca(A:Acervo, Us:Usuarios), U:IdUsuario) = totalA(livrosDeA(
+    A:Acervo, U:IdUsuario)) .
+A:Acervo --> a
+Us:Usuarios --> us
+U:IdUsuario --> u
+qtdDe(biblioteca(a, us), u)
+--->
+totalA(livrosDeA(a, u))
+*********** equation
+eq totalA(livrosDeA(a, u)) = 2 .
+empty substitution
+totalA(livrosDeA(a, u))
+--->
+2
+*********** equation
+eq limiteEmprestimos = 3 .
+empty substitution
+limiteEmprestimos
+--->
+3
+*********** equation
+(built-in equation for symbol _<=_)
+2 <= 3
+--->
+true
+*********** equation
+eq emprestar(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro, U:IdUsuario) = if
+    podeEmprestar?(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro, U:IdUsuario)
+    then biblioteca(definirStatus(A:Acervo, L:IdLivro, emprestado(
+    U:IdUsuario)), Us:Usuarios) else biblioteca(A:Acervo, Us:Usuarios) fi .
+A:Acervo --> a
+Us:Usuarios --> us
+L:IdLivro --> l
+U:IdUsuario --> u
+emprestar(biblioteca(a, us), l, u)
+--->
+if podeEmprestar?(biblioteca(a, us), l, u) then biblioteca(definirStatus(a, l,
+    emprestado(u)), us) else biblioteca(a, us) fi
+*********** equation
+eq podeEmprestar?(B:Biblioteca, L:IdLivro, U:IdUsuario) = ((qtdDe(B:Biblioteca,
+    U:IdUsuario) < limiteEmprestimos and disponivel?(B:Biblioteca, L:IdLivro))
+    and pertence?(B:Biblioteca, L:IdLivro)) and existeUsuario?(B:Biblioteca,
+    U:IdUsuario) .
+B:Biblioteca --> biblioteca(a, us)
+L:IdLivro --> l
+U:IdUsuario --> u
+podeEmprestar?(biblioteca(a, us), l, u)
+--->
+((qtdDe(biblioteca(a, us), u) < limiteEmprestimos and disponivel?(biblioteca(a,
+    us), l)) and pertence?(biblioteca(a, us), l)) and existeUsuario?(
+    biblioteca(a, us), u)
+*********** equation
+eq qtdDe(biblioteca(A:Acervo, Us:Usuarios), U:IdUsuario) = totalA(livrosDeA(
+    A:Acervo, U:IdUsuario)) .
+A:Acervo --> a
+Us:Usuarios --> us
+U:IdUsuario --> u
+qtdDe(biblioteca(a, us), u)
+--->
+totalA(livrosDeA(a, u))
+*********** equation
+eq totalA(livrosDeA(a, u)) = 2 .
+empty substitution
+totalA(livrosDeA(a, u))
+--->
+2
+*********** equation
+eq limiteEmprestimos = 3 .
+empty substitution
+limiteEmprestimos
+--->
+3
+*********** equation
+(built-in equation for symbol _<_)
+2 < 3
+--->
+true
+*********** equation
+eq disponivel?(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro) = disponivelA?(
+    A:Acervo, L:IdLivro) .
+A:Acervo --> a
+Us:Usuarios --> us
+L:IdLivro --> l
+disponivel?(biblioteca(a, us), l)
+--->
+disponivelA?(a, l)
+*********** equation
+eq disponivelA?(a, l) = true .
+empty substitution
+disponivelA?(a, l)
+--->
+true
+*********** equation
+eq true and A:Bool = A:Bool .
+A:Bool --> true
+true and true
+--->
+true
+*********** equation
+eq pertence?(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro) = existeA?(A:Acervo,
+    L:IdLivro) .
+A:Acervo --> a
+Us:Usuarios --> us
+L:IdLivro --> l
+pertence?(biblioteca(a, us), l)
+--->
+existeA?(a, l)
+*********** equation
+eq existeA?(a, l) = true .
+empty substitution
+existeA?(a, l)
+--->
+true
+*********** equation
+eq true and A:Bool = A:Bool .
+A:Bool --> true
+true and true
+--->
+true
+*********** equation
+eq existeUsuario?(biblioteca(A:Acervo, Us:Usuarios), U:IdUsuario) = existeU?(
+    Us:Usuarios, U:IdUsuario) .
+A:Acervo --> a
+Us:Usuarios --> us
+U:IdUsuario --> u
+existeUsuario?(biblioteca(a, us), u)
+--->
+existeU?(us, u)
+*********** equation
+eq existeU?(us, u) = true .
+empty substitution
+existeU?(us, u)
+--->
+true
+*********** equation
+eq true and A:Bool = A:Bool .
+A:Bool --> true
+true and true
+--->
+true
+*********** equation
+(built-in equation for symbol if_then_else_fi)
+if true then biblioteca(definirStatus(a, l, emprestado(u)), us) else
+    biblioteca(a, us) fi
+--->
+biblioteca(definirStatus(a, l, emprestado(u)), us)
+*********** equation
+eq limiteOk?(B:Biblioteca, U:IdUsuario) = qtdDe(B:Biblioteca, U:IdUsuario) <=
+    limiteEmprestimos .
+B:Biblioteca --> biblioteca(definirStatus(a, l, emprestado(u)), us)
+U:IdUsuario --> u
+limiteOk?(biblioteca(definirStatus(a, l, emprestado(u)), us), u)
+--->
+qtdDe(biblioteca(definirStatus(a, l, emprestado(u)), us), u) <=
+    limiteEmprestimos
+*********** equation
+eq qtdDe(biblioteca(A:Acervo, Us:Usuarios), U:IdUsuario) = totalA(livrosDeA(
+    A:Acervo, U:IdUsuario)) .
+A:Acervo --> definirStatus(a, l, emprestado(u))
+Us:Usuarios --> us
+U:IdUsuario --> u
+qtdDe(biblioteca(definirStatus(a, l, emprestado(u)), us), u)
+--->
+totalA(livrosDeA(definirStatus(a, l, emprestado(u)), u))
+*********** trial #1
+ceq totalA(livrosDeA(definirStatus(A:Acervo, L:IdLivro, emprestado(
+    U:IdUsuario)), U:IdUsuario)) = 1 + totalA(livrosDeA(A:Acervo, U:IdUsuario))
+    if disponivelA?(A:Acervo, L:IdLivro) = true .
+A:Acervo --> a
+L:IdLivro --> l
+U:IdUsuario --> u
+*********** solving condition fragment
+disponivelA?(A:Acervo, L:IdLivro) = true
+*********** equation
+eq disponivelA?(a, l) = true .
+empty substitution
+disponivelA?(a, l)
+--->
+true
+*********** success for condition fragment
+disponivelA?(A:Acervo, L:IdLivro) = true
+A:Acervo --> a
+L:IdLivro --> l
+U:IdUsuario --> u
+*********** success #1
+*********** equation
+ceq totalA(livrosDeA(definirStatus(A:Acervo, L:IdLivro, emprestado(
+    U:IdUsuario)), U:IdUsuario)) = 1 + totalA(livrosDeA(A:Acervo, U:IdUsuario))
+    if disponivelA?(A:Acervo, L:IdLivro) = true .
+A:Acervo --> a
+L:IdLivro --> l
+U:IdUsuario --> u
+totalA(livrosDeA(definirStatus(a, l, emprestado(u)), u))
+--->
+1 + totalA(livrosDeA(a, u))
+*********** equation
+eq totalA(livrosDeA(a, u)) = 2 .
+empty substitution
+totalA(livrosDeA(a, u))
+--->
+2
+*********** equation
+(built-in equation for symbol _+_)
+1 + 2
+--->
+3
+*********** equation
+eq limiteEmprestimos = 3 .
+empty substitution
+limiteEmprestimos
+--->
+3
+*********** equation
+(built-in equation for symbol _<=_)
+3 <= 3
+--->
+true
+*********** equation
+eq A:Bool implies B:Bool = not (A:Bool xor A:Bool and B:Bool) .
+A:Bool --> true
+B:Bool --> true
+true implies true
+--->
+not (true xor true and true)
+*********** equation
+eq true and A:Bool = A:Bool .
+A:Bool --> true
+true and true
+--->
+true
+*********** equation
+eq A:Bool xor A:Bool = false .
+A:Bool --> true
+true xor true
+--->
+false
+*********** equation
+eq not A:Bool = true xor A:Bool .
+A:Bool --> false
+not false
+--->
+true xor false
+*********** equation
+eq false xor A:Bool = A:Bool .
+A:Bool --> true
+true xor false
+--->
+true
+rewrites: 34 in 0ms cpu (0ms real) (261538 rewrites/second)
+result Bool: true
+==========================================
+reduce in INV5-EMP-U2 : limiteOk?(biblioteca(a, us), u) implies limiteOk?(
+    emprestar(biblioteca(a, us), l, u2), u) .
+rewrites: 29 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV5-DEV-A : not possuiA?(a, u, l) .
+rewrites: 4 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV5-DEV-A : limiteOk?(biblioteca(a, us), u) implies limiteOk?(
+    devolver(biblioteca(a, us), l, u2), u) .
+*********** equation
+eq limiteOk?(B:Biblioteca, U:IdUsuario) = qtdDe(B:Biblioteca, U:IdUsuario) <=
+    limiteEmprestimos .
+B:Biblioteca --> biblioteca(a, us)
+U:IdUsuario --> u
+limiteOk?(biblioteca(a, us), u)
+--->
+qtdDe(biblioteca(a, us), u) <= limiteEmprestimos
+*********** equation
+eq qtdDe(biblioteca(A:Acervo, Us:Usuarios), U:IdUsuario) = totalA(livrosDeA(
+    A:Acervo, U:IdUsuario)) .
+A:Acervo --> a
+Us:Usuarios --> us
+U:IdUsuario --> u
+qtdDe(biblioteca(a, us), u)
+--->
+totalA(livrosDeA(a, u))
+*********** equation
+eq limiteEmprestimos = 3 .
+empty substitution
+limiteEmprestimos
+--->
+3
+*********** equation
+eq devolver(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro, U:IdUsuario) = if
+    podeDevolver?(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro, U:IdUsuario)
+    then biblioteca(definirStatus(A:Acervo, L:IdLivro, disponivel),
+    Us:Usuarios) else biblioteca(A:Acervo, Us:Usuarios) fi .
+A:Acervo --> a
+Us:Usuarios --> us
+L:IdLivro --> l
+U:IdUsuario --> u2
+devolver(biblioteca(a, us), l, u2)
+--->
+if podeDevolver?(biblioteca(a, us), l, u2) then biblioteca(definirStatus(a, l,
+    disponivel), us) else biblioteca(a, us) fi
+*********** equation
+eq podeDevolver?(B:Biblioteca, L:IdLivro, U:IdUsuario) = possui?(B:Biblioteca,
+    U:IdUsuario, L:IdLivro) .
+B:Biblioteca --> biblioteca(a, us)
+L:IdLivro --> l
+U:IdUsuario --> u2
+podeDevolver?(biblioteca(a, us), l, u2)
+--->
+possui?(biblioteca(a, us), u2, l)
+*********** equation
+eq possui?(biblioteca(A:Acervo, Us:Usuarios), U:IdUsuario, L:IdLivro) =
+    possuiA?(A:Acervo, U:IdUsuario, L:IdLivro) .
+A:Acervo --> a
+Us:Usuarios --> us
+U:IdUsuario --> u2
+L:IdLivro --> l
+possui?(biblioteca(a, us), u2, l)
+--->
+possuiA?(a, u2, l)
+*********** equation
+eq possuiA?(a, u2, l) = true .
+empty substitution
+possuiA?(a, u2, l)
+--->
+true
+*********** equation
+(built-in equation for symbol if_then_else_fi)
+if true then biblioteca(definirStatus(a, l, disponivel), us) else biblioteca(a,
+    us) fi
+--->
+biblioteca(definirStatus(a, l, disponivel), us)
+*********** equation
+eq limiteOk?(B:Biblioteca, U:IdUsuario) = qtdDe(B:Biblioteca, U:IdUsuario) <=
+    limiteEmprestimos .
+B:Biblioteca --> biblioteca(definirStatus(a, l, disponivel), us)
+U:IdUsuario --> u
+limiteOk?(biblioteca(definirStatus(a, l, disponivel), us), u)
+--->
+qtdDe(biblioteca(definirStatus(a, l, disponivel), us), u) <= limiteEmprestimos
+*********** equation
+eq qtdDe(biblioteca(A:Acervo, Us:Usuarios), U:IdUsuario) = totalA(livrosDeA(
+    A:Acervo, U:IdUsuario)) .
+A:Acervo --> definirStatus(a, l, disponivel)
+Us:Usuarios --> us
+U:IdUsuario --> u
+qtdDe(biblioteca(definirStatus(a, l, disponivel), us), u)
+--->
+totalA(livrosDeA(definirStatus(a, l, disponivel), u))
+*********** trial #1
+ceq livrosDeA(definirStatus(A:Acervo, L:IdLivro, disponivel), U:IdUsuario) =
+    livrosDeA(A:Acervo, U:IdUsuario) if possuiA?(A:Acervo, U:IdUsuario,
+    L:IdLivro) = false .
+A:Acervo --> a
+L:IdLivro --> l
+U:IdUsuario --> u
+*********** solving condition fragment
+possuiA?(A:Acervo, U:IdUsuario, L:IdLivro) = false
+*********** trial #2
+ceq possuiA?(a, u, l) = false if possuiA?(a, u2, l) = true .
+empty substitution
+*********** solving condition fragment
+possuiA?(a, u2, l) = true
+*********** equation
+eq possuiA?(a, u2, l) = true .
+empty substitution
+possuiA?(a, u2, l)
+--->
+true
+*********** success for condition fragment
+possuiA?(a, u2, l) = true
+empty substitution
+*********** success #2
+*********** equation
+ceq possuiA?(a, u, l) = false if possuiA?(a, u2, l) = true .
+empty substitution
+possuiA?(a, u, l)
+--->
+false
+*********** success for condition fragment
+possuiA?(A:Acervo, U:IdUsuario, L:IdLivro) = false
+A:Acervo --> a
+L:IdLivro --> l
+U:IdUsuario --> u
+*********** success #1
+*********** equation
+ceq livrosDeA(definirStatus(A:Acervo, L:IdLivro, disponivel), U:IdUsuario) =
+    livrosDeA(A:Acervo, U:IdUsuario) if possuiA?(A:Acervo, U:IdUsuario,
+    L:IdLivro) = false .
+A:Acervo --> a
+L:IdLivro --> l
+U:IdUsuario --> u
+livrosDeA(definirStatus(a, l, disponivel), u)
+--->
+livrosDeA(a, u)
+*********** equation
+eq limiteEmprestimos = 3 .
+empty substitution
+limiteEmprestimos
+--->
+3
+*********** equation
+eq A:Bool implies B:Bool = not (A:Bool xor A:Bool and B:Bool) .
+A:Bool --> totalA(livrosDeA(a, u)) <= 3
+B:Bool --> totalA(livrosDeA(a, u)) <= 3
+totalA(livrosDeA(a, u)) <= 3 implies totalA(livrosDeA(a, u)) <= 3
+--->
+not (totalA(livrosDeA(a, u)) <= 3 xor totalA(livrosDeA(a, u)) <= 3 and totalA(
+    livrosDeA(a, u)) <= 3)
+*********** equation
+eq A:Bool and A:Bool = A:Bool .
+A:Bool --> totalA(livrosDeA(a, u)) <= 3
+totalA(livrosDeA(a, u)) <= 3 and totalA(livrosDeA(a, u)) <= 3
+--->
+totalA(livrosDeA(a, u)) <= 3
+*********** equation
+eq A:Bool xor A:Bool = false .
+A:Bool --> totalA(livrosDeA(a, u)) <= 3
+totalA(livrosDeA(a, u)) <= 3 xor totalA(livrosDeA(a, u)) <= 3
+--->
+false
+*********** equation
+eq not A:Bool = true xor A:Bool .
+A:Bool --> false
+not false
+--->
+true xor false
+*********** equation
+eq false xor A:Bool = A:Bool .
+A:Bool --> true
+true xor false
+--->
+true
+rewrites: 19 in 0ms cpu (0ms real) (161016 rewrites/second)
+result Bool: true
+==========================================
+reduce in INV5-DEV-B : 1 + totalA(livrosDeA(definirStatus(a, l, disponivel),
+    u)) == totalA(livrosDeA(a, u)) .
+rewrites: 3 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV5-DEV-B0 : limiteOk?(biblioteca(a, us), u) implies limiteOk?(
+    devolver(biblioteca(a, us), l, u), u) .
+rewrites: 21 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV5-DEV-B1 : limiteOk?(biblioteca(a, us), u) implies limiteOk?(
+    devolver(biblioteca(a, us), l, u), u) .
+rewrites: 21 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV5-DEV-B2 : limiteOk?(biblioteca(a, us), u) implies limiteOk?(
+    devolver(biblioteca(a, us), l, u), u) .
+rewrites: 21 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV5-DEV-B3 : limiteOk?(biblioteca(a, us), u) implies limiteOk?(
+    devolver(biblioteca(a, us), l, u), u) .
+rewrites: 22 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+Bye.

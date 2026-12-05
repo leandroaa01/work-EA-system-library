@@ -1,0 +1,433 @@
+*** INV-5 (E4): limiteOk?(B, u), com u arbitrário. Passo: P implies limiteOk?(op, u).
+
+sload casos.maude
+
+*** L5A: livrosDeA(A ; item(L, T, disponivel), U) = livrosDeA(A, U)
+
+reduce in CONSTANTES :
+  livrosDeA(nilA ; item(l, t, disponivel), u) == livrosDeA(nilA, u) .
+
+fmod L5A-PASSO is
+  protecting CONSTANTES .
+  var L : IdLivro .
+  var T : String .
+  var U : IdUsuario .
+  eq livrosDeA(ac ; item(L, T, disponivel), U) = livrosDeA(ac, U) .
+endfm
+
+reduce in L5A-PASSO :
+  livrosDeA(ix ; ac ; item(l, t, disponivel), u) == livrosDeA(ix ; ac, u) .
+
+*** L5B: disponivelA?(A, L) = true  ==>  livrosDeA(removerA(A, L), U) = livrosDeA(A, U)
+
+reduce in CONSTANTES :
+  disponivelA?(nilA, l) implies (livrosDeA(removerA(nilA, l), u) == livrosDeA(nilA, u)) .
+
+fmod L5B-PASSO is
+  protecting CONSTANTES .
+  var L : IdLivro .
+  var U : IdUsuario .
+  ceq livrosDeA(removerA(ac, L), U) = livrosDeA(ac, U) if disponivelA?(ac, L) = true .
+endfm
+
+*** lx = l: o primeiro item com id l é a cabeça
+reduce in L5B-PASSO :
+  disponivelA?(item(l, tx, disponivel) ; ac, l)
+  implies (livrosDeA(removerA(item(l, tx, disponivel) ; ac, l), u)
+           == livrosDeA(item(l, tx, disponivel) ; ac, u)) .
+reduce in L5B-PASSO :
+  disponivelA?(item(l, tx, emprestado(ux)) ; ac, l)
+  implies (livrosDeA(removerA(item(l, tx, emprestado(ux)) ; ac, l), u)
+           == livrosDeA(item(l, tx, emprestado(ux)) ; ac, u)) .
+
+*** lx =/= l: separa disponivelA?(ac, l)
+fmod L5B-PASSO-T is
+  protecting L5B-PASSO .
+  eq disponivelA?(ac, l) = true .
+endfm
+reduce in L5B-PASSO-T :
+  disponivelA?(item(lx, tx, sx) ; ac, l)
+  implies (livrosDeA(removerA(item(lx, tx, sx) ; ac, l), u)
+           == livrosDeA(item(lx, tx, sx) ; ac, u)) .
+
+*** Premissa falsa: só se reduz a negação.
+fmod L5B-PASSO-F is
+  protecting L5B-PASSO .
+  eq disponivelA?(ac, l) = false .
+endfm
+reduce in L5B-PASSO-F : not disponivelA?(item(lx, tx, sx) ; ac, l) .
+
+*** L5C: livro disponível implica que emprestar a U soma 1 na contagem de U.
+
+reduce in CONSTANTES :
+  disponivelA?(nilA, l)
+  implies (totalA(livrosDeA(definirStatus(nilA, l, emprestado(u)), u))
+           == totalA(livrosDeA(nilA, u)) + 1) .
+
+fmod L5C-PASSO is
+  protecting CONSTANTES .
+  var L : IdLivro .
+  var U : IdUsuario .
+  ceq totalA(livrosDeA(definirStatus(ac, L, emprestado(U)), U)) = totalA(livrosDeA(ac, U)) + 1
+    if disponivelA?(ac, L) = true .
+endfm
+
+*** lx = l
+reduce in L5C-PASSO :
+  disponivelA?(item(l, tx, disponivel) ; ac, l)
+  implies (totalA(livrosDeA(definirStatus(item(l, tx, disponivel) ; ac, l, emprestado(u)), u))
+           == totalA(livrosDeA(item(l, tx, disponivel) ; ac, u)) + 1) .
+reduce in L5C-PASSO :
+  disponivelA?(item(l, tx, emprestado(ux)) ; ac, l)
+  implies (totalA(livrosDeA(definirStatus(item(l, tx, emprestado(ux)) ; ac, l, emprestado(u)), u))
+           == totalA(livrosDeA(item(l, tx, emprestado(ux)) ; ac, u)) + 1) .
+
+*** lx =/= l, disponivelA?(ac, l) = true
+fmod L5C-PASSO-T is
+  protecting L5C-PASSO .
+  eq disponivelA?(ac, l) = true .
+endfm
+reduce in L5C-PASSO-T :
+  disponivelA?(item(lx, tx, disponivel) ; ac, l)
+  implies (totalA(livrosDeA(definirStatus(item(lx, tx, disponivel) ; ac, l, emprestado(u)), u))
+           == totalA(livrosDeA(item(lx, tx, disponivel) ; ac, u)) + 1) .
+reduce in L5C-PASSO-T :
+  disponivelA?(item(lx, tx, emprestado(u)) ; ac, l)
+  implies (totalA(livrosDeA(definirStatus(item(lx, tx, emprestado(u)) ; ac, l, emprestado(u)), u))
+           == totalA(livrosDeA(item(lx, tx, emprestado(u)) ; ac, u)) + 1) .
+reduce in L5C-PASSO-T :
+  disponivelA?(item(lx, tx, emprestado(ux)) ; ac, l)
+  implies (totalA(livrosDeA(definirStatus(item(lx, tx, emprestado(ux)) ; ac, l, emprestado(u)), u))
+           == totalA(livrosDeA(item(lx, tx, emprestado(ux)) ; ac, u)) + 1) .
+
+*** lx =/= l, disponivelA?(ac, l) = false: premissa falsa
+fmod L5C-PASSO-F is
+  protecting L5C-PASSO .
+  eq disponivelA?(ac, l) = false .
+endfm
+reduce in L5C-PASSO-F : not disponivelA?(item(lx, tx, sx) ; ac, l) .
+
+*** L5D: se U não possui L, marcar L disponível não muda os livros de U.
+
+reduce in CONSTANTES :
+  not possuiA?(nilA, u, l)
+  implies (livrosDeA(definirStatus(nilA, l, disponivel), u) == livrosDeA(nilA, u)) .
+
+fmod L5D-PASSO is
+  protecting CONSTANTES .
+  var L : IdLivro .
+  var U : IdUsuario .
+  ceq livrosDeA(definirStatus(ac, L, disponivel), U) = livrosDeA(ac, U)
+    if possuiA?(ac, U, L) = false .
+endfm
+
+*** lx = l: status da cabeça disponivel, emprestado(u), emprestado(ux)
+reduce in L5D-PASSO :
+  not possuiA?(item(l, tx, disponivel) ; ac, u, l)
+  implies (livrosDeA(definirStatus(item(l, tx, disponivel) ; ac, l, disponivel), u)
+           == livrosDeA(item(l, tx, disponivel) ; ac, u)) .
+*** emprestado(u): a premissa possuiA? = false é falsa (caso impossível)
+reduce in L5D-PASSO : possuiA?(item(l, tx, emprestado(u)) ; ac, u, l) .
+reduce in L5D-PASSO :
+  not possuiA?(item(l, tx, emprestado(ux)) ; ac, u, l)
+  implies (livrosDeA(definirStatus(item(l, tx, emprestado(ux)) ; ac, l, disponivel), u)
+           == livrosDeA(item(l, tx, emprestado(ux)) ; ac, u)) .
+
+fmod L5D-PASSO-F is
+  protecting L5D-PASSO .
+  eq possuiA?(ac, u, l) = false .
+endfm
+reduce in L5D-PASSO-F :
+  not possuiA?(item(lx, tx, sx) ; ac, u, l)
+  implies (livrosDeA(definirStatus(item(lx, tx, sx) ; ac, l, disponivel), u)
+           == livrosDeA(item(lx, tx, sx) ; ac, u)) .
+
+fmod L5D-PASSO-T is
+  protecting L5D-PASSO .
+  eq possuiA?(ac, u, l) = true .
+endfm
+*** premissa possuiA? = false é falsa (caso impossível)
+reduce in L5D-PASSO-T : possuiA?(item(lx, tx, sx) ; ac, u, l) .
+
+*** L5E: se U possui L, a contagem nova + 1 é a contagem antiga.
+*** HI no sentido inverso: o Maude normaliza 1 + X + 1 como X + 2.
+
+reduce in CONSTANTES :
+  possuiA?(nilA, u, l)
+  implies ((totalA(livrosDeA(definirStatus(nilA, l, disponivel), u)) + 1)
+           == totalA(livrosDeA(nilA, u))) .
+
+fmod L5E-PASSO is
+  protecting CONSTANTES .
+  ceq totalA(livrosDeA(ac, u)) = totalA(livrosDeA(definirStatus(ac, l, disponivel), u)) + 1
+    if possuiA?(ac, u, l) = true .
+endfm
+
+*** lx = l: com cabeça disponivel ou emprestado(ux), a premissa é falsa
+reduce in L5E-PASSO : not possuiA?(item(l, tx, disponivel) ; ac, u, l) .
+reduce in L5E-PASSO :
+  possuiA?(item(l, tx, emprestado(u)) ; ac, u, l)
+  implies ((totalA(livrosDeA(definirStatus(item(l, tx, emprestado(u)) ; ac, l, disponivel), u)) + 1)
+           == totalA(livrosDeA(item(l, tx, emprestado(u)) ; ac, u))) .
+reduce in L5E-PASSO : not possuiA?(item(l, tx, emprestado(ux)) ; ac, u, l) .
+
+*** lx =/= l, possuiA?(ac, u, l) = true
+fmod L5E-PASSO-T is
+  protecting L5E-PASSO .
+  eq possuiA?(ac, u, l) = true .
+endfm
+reduce in L5E-PASSO-T :
+  possuiA?(item(lx, tx, disponivel) ; ac, u, l)
+  implies ((totalA(livrosDeA(definirStatus(item(lx, tx, disponivel) ; ac, l, disponivel), u)) + 1)
+           == totalA(livrosDeA(item(lx, tx, disponivel) ; ac, u))) .
+reduce in L5E-PASSO-T :
+  possuiA?(item(lx, tx, emprestado(u)) ; ac, u, l)
+  implies ((totalA(livrosDeA(definirStatus(item(lx, tx, emprestado(u)) ; ac, l, disponivel), u)) + 1)
+           == totalA(livrosDeA(item(lx, tx, emprestado(u)) ; ac, u))) .
+reduce in L5E-PASSO-T :
+  possuiA?(item(lx, tx, emprestado(ux)) ; ac, u, l)
+  implies ((totalA(livrosDeA(definirStatus(item(lx, tx, emprestado(ux)) ; ac, l, disponivel), u)) + 1)
+           == totalA(livrosDeA(item(lx, tx, emprestado(ux)) ; ac, u))) .
+
+*** lx =/= l, possuiA?(ac, u, l) = false: premissa falsa
+fmod L5E-PASSO-F is
+  protecting L5E-PASSO .
+  eq possuiA?(ac, u, l) = false .
+endfm
+reduce in L5E-PASSO-F : not possuiA?(item(lx, tx, sx) ; ac, u, l) .
+
+*** L5F: emprestar a outro usuário não muda a contagem de U.
+
+reduce in CONSTANTES :
+  disponivelA?(nilA, l)
+  implies (livrosDeA(definirStatus(nilA, l, emprestado(u2)), u) == livrosDeA(nilA, u)) .
+
+fmod L5F-PASSO is
+  protecting CONSTANTES .
+  var L : IdLivro .
+  ceq livrosDeA(definirStatus(ac, L, emprestado(u2)), u) = livrosDeA(ac, u)
+    if disponivelA?(ac, L) = true .
+endfm
+
+reduce in L5F-PASSO :
+  disponivelA?(item(l, tx, disponivel) ; ac, l)
+  implies (livrosDeA(definirStatus(item(l, tx, disponivel) ; ac, l, emprestado(u2)), u)
+           == livrosDeA(item(l, tx, disponivel) ; ac, u)) .
+reduce in L5F-PASSO :
+  disponivelA?(item(l, tx, emprestado(ux)) ; ac, l)
+  implies (livrosDeA(definirStatus(item(l, tx, emprestado(ux)) ; ac, l, emprestado(u2)), u)
+           == livrosDeA(item(l, tx, emprestado(ux)) ; ac, u)) .
+
+fmod L5F-PASSO-T is
+  protecting L5F-PASSO .
+  eq disponivelA?(ac, l) = true .
+endfm
+reduce in L5F-PASSO-T :
+  disponivelA?(item(lx, tx, sx) ; ac, l)
+  implies (livrosDeA(definirStatus(item(lx, tx, sx) ; ac, l, emprestado(u2)), u)
+           == livrosDeA(item(lx, tx, sx) ; ac, u)) .
+
+fmod L5F-PASSO-F is
+  protecting L5F-PASSO .
+  eq disponivelA?(ac, l) = false .
+endfm
+reduce in L5F-PASSO-F : not disponivelA?(item(lx, tx, sx) ; ac, l) .
+
+*** EXCL: U =/= U2 e possuiA?(A, U2, L)  ==>  possuiA?(A, U, L) = false
+
+reduce in CONSTANTES :
+  possuiA?(nilA, u2, l) implies not possuiA?(nilA, u, l) .
+
+fmod EXCL-PASSO is
+  protecting CONSTANTES .
+  *** HI para a cauda; a recursão de possuiA? conserva u, u2 e l
+  ceq possuiA?(ac, u, l) = false if possuiA?(ac, u2, l) = true .
+endfm
+
+*** lx = l, livro disponível: nenhum dos dois possui
+reduce in EXCL-PASSO :
+  possuiA?(item(l, tx, disponivel) ; ac, u2, l)
+  implies not possuiA?(item(l, tx, disponivel) ; ac, u, l) .
+
+*** lx = l, emprestado a u: u2 não possui, premissa falsa
+reduce in EXCL-PASSO :
+  not possuiA?(item(l, tx, emprestado(u)) ; ac, u2, l) .
+
+*** lx = l, emprestado a u2: u não possui (caso rastreado)
+set trace on .
+reduce in EXCL-PASSO :
+  possuiA?(item(l, tx, emprestado(u2)) ; ac, u2, l)
+  implies not possuiA?(item(l, tx, emprestado(u2)) ; ac, u, l) .
+set trace off .
+
+*** lx = l, emprestado a um terceiro ux
+reduce in EXCL-PASSO :
+  not possuiA?(item(l, tx, emprestado(ux)) ; ac, u2, l) .
+
+*** lx =/= l
+fmod EXCL-PASSO-T is
+  protecting EXCL-PASSO .
+  eq possuiA?(ac, u2, l) = true .
+endfm
+reduce in EXCL-PASSO-T :
+  possuiA?(item(lx, tx, sx) ; ac, u2, l)
+  implies not possuiA?(item(lx, tx, sx) ; ac, u, l) .
+
+fmod EXCL-PASSO-F is
+  protecting EXCL-PASSO .
+  eq possuiA?(ac, u2, l) = false .
+endfm
+reduce in EXCL-PASSO-F : not possuiA?(item(lx, tx, sx) ; ac, u2, l) .
+
+*** Instância de EXCL para o acervo a e as constantes distintas u e u2.
+fmod LEMA-EXCL is
+  protecting CONSTANTES .
+  ceq possuiA?(a, u, l) = false if possuiA?(a, u2, l) = true .
+endfm
+
+reduce in CONSTANTES : limiteOk?(bibliotecaVazia, u) .
+
+*** addLivro válido: livro novo entra disponível
+fmod INV5-ADD is
+  protecting VALIDO-ADD .
+  protecting LEMA-L5A .
+endfm
+reduce in INV5-ADD :
+  limiteOk?(biblioteca(a, us), u) implies limiteOk?(addLivro(biblioteca(a, us), l, t), u) .
+
+*** removerLivro válido: só sai livro disponível
+fmod INV5-REML is
+  protecting VALIDO-REML .
+  protecting LEMA-L5B .
+endfm
+reduce in INV5-REML :
+  limiteOk?(biblioteca(a, us), u) implies limiteOk?(removerLivro(biblioteca(a, us), l), u) .
+
+*** registrarUsuario e removerUsuario válidos: o acervo não muda
+reduce in VALIDO-REG :
+  limiteOk?(biblioteca(a, us), u) implies limiteOk?(registrarUsuario(biblioteca(a, us), u), u) .
+
+fmod INV5-REG-U2 is
+  protecting CONSTANTES .
+  eq existeU?(us, u2) = false .
+endfm
+reduce in INV5-REG-U2 :
+  limiteOk?(biblioteca(a, us), u) implies limiteOk?(registrarUsuario(biblioteca(a, us), u2), u) .
+
+reduce in VALIDO-REMU :
+  limiteOk?(biblioteca(a, us), u) implies limiteOk?(removerUsuario(biblioteca(a, us), u), u) .
+
+fmod INV5-REMU-U2 is
+  protecting CONSTANTES .
+  eq existeU?(us, u2) = true .
+  eq totalA(livrosDeA(a, u2)) = 0 .
+endfm
+reduce in INV5-REMU-U2 :
+  limiteOk?(biblioteca(a, us), u) implies limiteOk?(removerUsuario(biblioteca(a, us), u2), u) .
+
+*** Emprestar a u: a guarda força a contagem em 0, 1 ou 2.
+fmod INV5-EMP-U is
+  protecting CONSTANTES .
+  protecting LEMA-L5C .
+  eq existeU?(us, u) = true .
+  eq existeA?(a, l) = true .
+  eq disponivelA?(a, l) = true .
+endfm
+
+fmod INV5-EMP-U-0 is
+  protecting INV5-EMP-U .
+  eq totalA(livrosDeA(a, u)) = 0 .
+endfm
+reduce in INV5-EMP-U-0 :
+  limiteOk?(biblioteca(a, us), u) implies limiteOk?(emprestar(biblioteca(a, us), l, u), u) .
+
+fmod INV5-EMP-U-1 is
+  protecting INV5-EMP-U .
+  eq totalA(livrosDeA(a, u)) = 1 .
+endfm
+reduce in INV5-EMP-U-1 :
+  limiteOk?(biblioteca(a, us), u) implies limiteOk?(emprestar(biblioteca(a, us), l, u), u) .
+
+fmod INV5-EMP-U-2 is
+  protecting INV5-EMP-U .
+  eq totalA(livrosDeA(a, u)) = 2 .
+endfm
+set trace on .
+reduce in INV5-EMP-U-2 :
+  limiteOk?(biblioteca(a, us), u) implies limiteOk?(emprestar(biblioteca(a, us), l, u), u) .
+set trace off .
+
+*** emprestar válido a outro usuário u2: os livros de u não mudam
+fmod INV5-EMP-U2 is
+  protecting CONSTANTES .
+  protecting LEMA-L5F .
+  eq existeU?(us, u2) = true .
+  eq existeA?(a, l) = true .
+  eq disponivelA?(a, l) = true .
+  eq totalA(livrosDeA(a, u2)) < 3 = true .
+endfm
+reduce in INV5-EMP-U2 :
+  limiteOk?(biblioteca(a, us), u) implies limiteOk?(emprestar(biblioteca(a, us), l, u2), u) .
+
+*** Devolução de u2: EXCL conclui que u não possui o mesmo livro.
+fmod INV5-DEV-A is
+  protecting CONSTANTES .
+  protecting LEMA-L5D .
+  protecting LEMA-EXCL .
+  eq possuiA?(a, u2, l) = true .
+endfm
+reduce in INV5-DEV-A : not possuiA?(a, u, l) .
+set trace on .
+reduce in INV5-DEV-A :
+  limiteOk?(biblioteca(a, us), u) implies limiteOk?(devolver(biblioteca(a, us), l, u2), u) .
+set trace off .
+
+*** Devolução de u. A instância de L5E é conferida antes da partição da contagem nova.
+fmod INV5-DEV-B is
+  protecting CONSTANTES .
+  protecting LEMA-L5E .
+  eq possuiA?(a, u, l) = true .
+endfm
+reduce in INV5-DEV-B :
+  totalA(livrosDeA(definirStatus(a, l, disponivel), u)) + 1 == totalA(livrosDeA(a, u)) .
+
+*** Contagem nova em 0, 1, 2 ou j + 3. Com j + 3 a premissa cai por ARITMETICA-NAT.
+fmod INV5-DEV-B0 is
+  protecting CONSTANTES .
+  protecting ARITMETICA-NAT .
+  eq possuiA?(a, u, l) = true .
+  eq totalA(livrosDeA(definirStatus(a, l, disponivel), u)) = 0 .
+  eq totalA(livrosDeA(a, u)) = 0 + 1 .
+endfm
+reduce in INV5-DEV-B0 :
+  limiteOk?(biblioteca(a, us), u) implies limiteOk?(devolver(biblioteca(a, us), l, u), u) .
+
+fmod INV5-DEV-B1 is
+  protecting CONSTANTES .
+  protecting ARITMETICA-NAT .
+  eq possuiA?(a, u, l) = true .
+  eq totalA(livrosDeA(definirStatus(a, l, disponivel), u)) = 1 .
+  eq totalA(livrosDeA(a, u)) = 1 + 1 .
+endfm
+reduce in INV5-DEV-B1 :
+  limiteOk?(biblioteca(a, us), u) implies limiteOk?(devolver(biblioteca(a, us), l, u), u) .
+
+fmod INV5-DEV-B2 is
+  protecting CONSTANTES .
+  protecting ARITMETICA-NAT .
+  eq possuiA?(a, u, l) = true .
+  eq totalA(livrosDeA(definirStatus(a, l, disponivel), u)) = 2 .
+  eq totalA(livrosDeA(a, u)) = 2 + 1 .
+endfm
+reduce in INV5-DEV-B2 :
+  limiteOk?(biblioteca(a, us), u) implies limiteOk?(devolver(biblioteca(a, us), l, u), u) .
+
+fmod INV5-DEV-B3 is
+  protecting CONSTANTES .
+  protecting ARITMETICA-NAT .
+  eq possuiA?(a, u, l) = true .
+  eq totalA(livrosDeA(definirStatus(a, l, disponivel), u)) = j + 3 .
+  eq totalA(livrosDeA(a, u)) = j + 3 + 1 .
+endfm
+reduce in INV5-DEV-B3 :
+  limiteOk?(biblioteca(a, us), u) implies limiteOk?(devolver(biblioteca(a, us), l, u), u) .

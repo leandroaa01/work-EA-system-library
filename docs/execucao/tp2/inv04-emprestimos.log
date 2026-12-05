@@ -1,0 +1,427 @@
+==========================================
+reduce in CONSTANTES : donosRegA?(item(l, t, disponivel), us) == donosRegA?(
+    nilA, us) .
+rewrites: 4 in 0ms cpu (0ms real) (2000000 rewrites/second)
+result Bool: true
+==========================================
+reduce in D1-PASSO : donosRegA?(item(lx, tx, disponivel) ; ac ; item(l, t,
+    disponivel), us) == donosRegA?(item(lx, tx, disponivel) ; ac, us) .
+rewrites: 4 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D1-PASSO : donosRegA?(item(lx, tx, emprestado(ux)) ; ac ; item(l, t,
+    disponivel), us) == donosRegA?(item(lx, tx, emprestado(ux)) ; ac, us) .
+rewrites: 4 in 0ms cpu (0ms real) (2000000 rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : donosRegA?(nilA, us) implies donosRegA?(removerA(nilA,
+    l), us) .
+rewrites: 8 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D2-PASSO : donosRegA?(item(l, tx, disponivel) ; ac, us) implies
+    donosRegA?(removerA(item(l, tx, disponivel) ; ac, l), us) .
+rewrites: 10 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D2-PASSO : donosRegA?(item(l, tx, emprestado(ux)) ; ac, us) implies
+    donosRegA?(removerA(item(l, tx, emprestado(ux)) ; ac, l), us) .
+rewrites: 10 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D2-PASSO-T : donosRegA?(item(lx, tx, disponivel) ; ac, us) implies
+    donosRegA?(removerA(item(lx, tx, disponivel) ; ac, l), us) .
+rewrites: 14 in 0ms cpu (0ms real) (4666666 rewrites/second)
+result Bool: true
+==========================================
+reduce in D2-PASSO-T : donosRegA?(item(lx, tx, emprestado(ux)) ; ac, us)
+    implies donosRegA?(removerA(item(lx, tx, emprestado(ux)) ; ac, l), us) .
+rewrites: 16 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D2-PASSO-F : donosRegA?(item(lx, tx, disponivel) ; ac, us) implies
+    donosRegA?(removerA(item(lx, tx, disponivel) ; ac, l), us) .
+rewrites: 13 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D2-PASSO-F : donosRegA?(item(lx, tx, emprestado(ux)) ; ac, us)
+    implies donosRegA?(removerA(item(lx, tx, emprestado(ux)) ; ac, l), us) .
+rewrites: 14 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D3-H : donosRegA?(nilA, us) implies donosRegA?(definirStatus(nilA, l,
+    emprestado(u)), us) .
+rewrites: 8 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D3-PASSO : donosRegA?(item(l, tx, disponivel) ; ac, us) implies
+    donosRegA?(definirStatus(item(l, tx, disponivel) ; ac, l, emprestado(u)),
+    us) .
+rewrites: 14 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D3-PASSO : donosRegA?(item(l, tx, emprestado(ux)) ; ac, us) implies
+    donosRegA?(definirStatus(item(l, tx, emprestado(ux)) ; ac, l, emprestado(
+    u)), us) .
+rewrites: 14 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D3-PASSO-T : donosRegA?(item(lx, tx, disponivel) ; ac, us) implies
+    donosRegA?(definirStatus(item(lx, tx, disponivel) ; ac, l, emprestado(u)),
+    us) .
+rewrites: 14 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D3-PASSO-T : donosRegA?(item(lx, tx, emprestado(ux)) ; ac, us)
+    implies donosRegA?(definirStatus(item(lx, tx, emprestado(ux)) ; ac, l,
+    emprestado(u)), us) .
+rewrites: 16 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D3-PASSO-F : donosRegA?(item(lx, tx, disponivel) ; ac, us) implies
+    donosRegA?(definirStatus(item(lx, tx, disponivel) ; ac, l, emprestado(u)),
+    us) .
+rewrites: 13 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D3-PASSO-F : donosRegA?(item(lx, tx, emprestado(ux)) ; ac, us)
+    implies donosRegA?(definirStatus(item(lx, tx, emprestado(ux)) ; ac, l,
+    emprestado(u)), us) .
+rewrites: 14 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : donosRegA?(nilA, us) implies donosRegA?(definirStatus(
+    nilA, l, disponivel), us) .
+rewrites: 8 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D4-PASSO : donosRegA?(item(l, tx, disponivel) ; ac, us) implies
+    donosRegA?(definirStatus(item(l, tx, disponivel) ; ac, l, disponivel), us)
+    .
+rewrites: 12 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D4-PASSO : donosRegA?(item(l, tx, emprestado(ux)) ; ac, us) implies
+    donosRegA?(definirStatus(item(l, tx, emprestado(ux)) ; ac, l, disponivel),
+    us) .
+rewrites: 12 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D4-PASSO-T : donosRegA?(item(lx, tx, disponivel) ; ac, us) implies
+    donosRegA?(definirStatus(item(lx, tx, disponivel) ; ac, l, disponivel), us)
+    .
+rewrites: 14 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D4-PASSO-T : donosRegA?(item(lx, tx, emprestado(ux)) ; ac, us)
+    implies donosRegA?(definirStatus(item(lx, tx, emprestado(ux)) ; ac, l,
+    disponivel), us) .
+rewrites: 16 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D4-PASSO-F : donosRegA?(item(lx, tx, disponivel) ; ac, us) implies
+    donosRegA?(definirStatus(item(lx, tx, disponivel) ; ac, l, disponivel), us)
+    .
+rewrites: 13 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D4-PASSO-F : donosRegA?(item(lx, tx, emprestado(ux)) ; ac, us)
+    implies donosRegA?(definirStatus(item(lx, tx, emprestado(ux)) ; ac, l,
+    disponivel), us) .
+rewrites: 14 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : donosRegA?(nilA, us) implies donosRegA?(nilA, us & u) .
+rewrites: 7 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D5-PASSO-T : donosRegA?(item(lx, tx, disponivel) ; ac, us) implies
+    donosRegA?(item(lx, tx, disponivel) ; ac, us & u) .
+rewrites: 10 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D5-PASSO-T : donosRegA?(item(lx, tx, emprestado(u)) ; ac, us) implies
+    donosRegA?(item(lx, tx, emprestado(u)) ; ac, us & u) .
+rewrites: 18 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D5-PASSO-T : donosRegA?(item(lx, tx, emprestado(ux)) ; ac, us)
+    implies donosRegA?(item(lx, tx, emprestado(ux)) ; ac, us & u) .
+rewrites: 18 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D5-PASSO-F : donosRegA?(item(lx, tx, disponivel) ; ac, us) implies
+    donosRegA?(item(lx, tx, disponivel) ; ac, us & u) .
+rewrites: 9 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D5-PASSO-F : donosRegA?(item(lx, tx, emprestado(u)) ; ac, us) implies
+    donosRegA?(item(lx, tx, emprestado(u)) ; ac, us & u) .
+rewrites: 17 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D5-PASSO-F : donosRegA?(item(lx, tx, emprestado(ux)) ; ac, us)
+    implies donosRegA?(item(lx, tx, emprestado(ux)) ; ac, us & u) .
+rewrites: 16 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : donosRegA?(nilA, us) and totalA(livrosDeA(nilA, u)) == 0
+    implies donosRegA?(nilA, removerU(us, u)) .
+rewrites: 11 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D6-PASSO-0T : donosRegA?(item(lx, tx, disponivel) ; ac, us) and
+    totalA(livrosDeA(item(lx, tx, disponivel) ; ac, u)) == 0 implies
+    donosRegA?(item(lx, tx, disponivel) ; ac, removerU(us, u)) .
+rewrites: 17 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D6-PASSO-0T : donosRegA?(item(lx, tx, emprestado(u)) ; ac, us) and
+    totalA(livrosDeA(item(lx, tx, emprestado(u)) ; ac, u)) == 0 implies
+    donosRegA?(item(lx, tx, emprestado(u)) ; ac, removerU(us, u)) .
+rewrites: 23 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D6-PASSO-0T : donosRegA?(item(lx, tx, emprestado(ux)) ; ac, us) and
+    totalA(livrosDeA(item(lx, tx, emprestado(ux)) ; ac, u)) == 0 implies
+    donosRegA?(item(lx, tx, emprestado(ux)) ; ac, removerU(us, u)) .
+rewrites: 22 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D6-PASSO-0F : donosRegA?(item(lx, tx, disponivel) ; ac, us) and
+    totalA(livrosDeA(item(lx, tx, disponivel) ; ac, u)) == 0 implies
+    donosRegA?(item(lx, tx, disponivel) ; ac, removerU(us, u)) .
+rewrites: 15 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D6-PASSO-0F : donosRegA?(item(lx, tx, emprestado(u)) ; ac, us) and
+    totalA(livrosDeA(item(lx, tx, emprestado(u)) ; ac, u)) == 0 implies
+    donosRegA?(item(lx, tx, emprestado(u)) ; ac, removerU(us, u)) .
+rewrites: 20 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D6-PASSO-0F : donosRegA?(item(lx, tx, emprestado(ux)) ; ac, us) and
+    totalA(livrosDeA(item(lx, tx, emprestado(ux)) ; ac, u)) == 0 implies
+    donosRegA?(item(lx, tx, emprestado(ux)) ; ac, removerU(us, u)) .
+rewrites: 19 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D6-PASSO-1 : donosRegA?(item(lx, tx, disponivel) ; ac, us) and
+    totalA(livrosDeA(item(lx, tx, disponivel) ; ac, u)) == 0 implies
+    donosRegA?(item(lx, tx, disponivel) ; ac, removerU(us, u)) .
+rewrites: 13 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D6-PASSO-1 : donosRegA?(item(lx, tx, emprestado(u)) ; ac, us) and
+    totalA(livrosDeA(item(lx, tx, emprestado(u)) ; ac, u)) == 0 implies
+    donosRegA?(item(lx, tx, emprestado(u)) ; ac, removerU(us, u)) .
+rewrites: 17 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in D6-PASSO-1 : donosRegA?(item(lx, tx, emprestado(ux)) ; ac, us) and
+    totalA(livrosDeA(item(lx, tx, emprestado(ux)) ; ac, u)) == 0 implies
+    donosRegA?(item(lx, tx, emprestado(ux)) ; ac, removerU(us, u)) .
+rewrites: 16 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : donosRegistrados?(bibliotecaVazia) .
+rewrites: 3 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV4-ADD : donosRegistrados?(addLivro(biblioteca(a, us), l, t)) .
+rewrites: 10 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV4-REML : donosRegistrados?(removerLivro(biblioteca(a, us), l)) .
+rewrites: 11 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV4-REG : donosRegistrados?(registrarUsuario(biblioteca(a, us), u))
+    .
+rewrites: 10 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV4-REMU : donosRegistrados?(removerUsuario(biblioteca(a, us), u)) .
+rewrites: 13 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV4-EMP : donosRegistrados?(emprestar(biblioteca(a, us), l, u)) .
+*********** equation
+eq emprestar(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro, U:IdUsuario) = if
+    podeEmprestar?(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro, U:IdUsuario)
+    then biblioteca(definirStatus(A:Acervo, L:IdLivro, emprestado(
+    U:IdUsuario)), Us:Usuarios) else biblioteca(A:Acervo, Us:Usuarios) fi .
+A:Acervo --> a
+Us:Usuarios --> us
+L:IdLivro --> l
+U:IdUsuario --> u
+emprestar(biblioteca(a, us), l, u)
+--->
+if podeEmprestar?(biblioteca(a, us), l, u) then biblioteca(definirStatus(a, l,
+    emprestado(u)), us) else biblioteca(a, us) fi
+*********** equation
+eq podeEmprestar?(B:Biblioteca, L:IdLivro, U:IdUsuario) = ((qtdDe(B:Biblioteca,
+    U:IdUsuario) < limiteEmprestimos and disponivel?(B:Biblioteca, L:IdLivro))
+    and pertence?(B:Biblioteca, L:IdLivro)) and existeUsuario?(B:Biblioteca,
+    U:IdUsuario) .
+B:Biblioteca --> biblioteca(a, us)
+L:IdLivro --> l
+U:IdUsuario --> u
+podeEmprestar?(biblioteca(a, us), l, u)
+--->
+((qtdDe(biblioteca(a, us), u) < limiteEmprestimos and disponivel?(biblioteca(a,
+    us), l)) and pertence?(biblioteca(a, us), l)) and existeUsuario?(
+    biblioteca(a, us), u)
+*********** equation
+eq qtdDe(biblioteca(A:Acervo, Us:Usuarios), U:IdUsuario) = totalA(livrosDeA(
+    A:Acervo, U:IdUsuario)) .
+A:Acervo --> a
+Us:Usuarios --> us
+U:IdUsuario --> u
+qtdDe(biblioteca(a, us), u)
+--->
+totalA(livrosDeA(a, u))
+*********** equation
+eq limiteEmprestimos = 3 .
+empty substitution
+limiteEmprestimos
+--->
+3
+*********** equation
+eq totalA(livrosDeA(a, u)) < 3 = true .
+empty substitution
+totalA(livrosDeA(a, u)) < 3
+--->
+true
+*********** equation
+eq disponivel?(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro) = disponivelA?(
+    A:Acervo, L:IdLivro) .
+A:Acervo --> a
+Us:Usuarios --> us
+L:IdLivro --> l
+disponivel?(biblioteca(a, us), l)
+--->
+disponivelA?(a, l)
+*********** equation
+eq disponivelA?(a, l) = true .
+empty substitution
+disponivelA?(a, l)
+--->
+true
+*********** equation
+eq true and A:Bool = A:Bool .
+A:Bool --> true
+true and true
+--->
+true
+*********** equation
+eq pertence?(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro) = existeA?(A:Acervo,
+    L:IdLivro) .
+A:Acervo --> a
+Us:Usuarios --> us
+L:IdLivro --> l
+pertence?(biblioteca(a, us), l)
+--->
+existeA?(a, l)
+*********** equation
+eq existeA?(a, l) = true .
+empty substitution
+existeA?(a, l)
+--->
+true
+*********** equation
+eq true and A:Bool = A:Bool .
+A:Bool --> true
+true and true
+--->
+true
+*********** equation
+eq existeUsuario?(biblioteca(A:Acervo, Us:Usuarios), U:IdUsuario) = existeU?(
+    Us:Usuarios, U:IdUsuario) .
+A:Acervo --> a
+Us:Usuarios --> us
+U:IdUsuario --> u
+existeUsuario?(biblioteca(a, us), u)
+--->
+existeU?(us, u)
+*********** equation
+eq existeU?(us, u) = true .
+empty substitution
+existeU?(us, u)
+--->
+true
+*********** equation
+eq true and A:Bool = A:Bool .
+A:Bool --> true
+true and true
+--->
+true
+*********** equation
+(built-in equation for symbol if_then_else_fi)
+if true then biblioteca(definirStatus(a, l, emprestado(u)), us) else
+    biblioteca(a, us) fi
+--->
+biblioteca(definirStatus(a, l, emprestado(u)), us)
+*********** equation
+eq donosRegistrados?(biblioteca(A:Acervo, Us:Usuarios)) = donosRegA?(A:Acervo,
+    Us:Usuarios) .
+A:Acervo --> definirStatus(a, l, emprestado(u))
+Us:Usuarios --> us
+donosRegistrados?(biblioteca(definirStatus(a, l, emprestado(u)), us))
+--->
+donosRegA?(definirStatus(a, l, emprestado(u)), us)
+*********** trial #1
+ceq donosRegA?(definirStatus(A:Acervo, L:IdLivro, emprestado(U:IdUsuario)),
+    Us:Usuarios) = true if donosRegA?(A:Acervo, Us:Usuarios) = true /\
+    existeU?(Us:Usuarios, U:IdUsuario) = true .
+A:Acervo --> a
+L:IdLivro --> l
+U:IdUsuario --> u
+Us:Usuarios --> us
+*********** solving condition fragment
+donosRegA?(A:Acervo, Us:Usuarios) = true
+*********** equation
+eq donosRegA?(a, us) = true .
+empty substitution
+donosRegA?(a, us)
+--->
+true
+*********** success for condition fragment
+donosRegA?(A:Acervo, Us:Usuarios) = true
+A:Acervo --> a
+L:IdLivro --> l
+U:IdUsuario --> u
+Us:Usuarios --> us
+*********** solving condition fragment
+existeU?(Us:Usuarios, U:IdUsuario) = true
+*********** equation
+eq existeU?(us, u) = true .
+empty substitution
+existeU?(us, u)
+--->
+true
+*********** success for condition fragment
+existeU?(Us:Usuarios, U:IdUsuario) = true
+A:Acervo --> a
+L:IdLivro --> l
+U:IdUsuario --> u
+Us:Usuarios --> us
+*********** success #1
+*********** equation
+ceq donosRegA?(definirStatus(A:Acervo, L:IdLivro, emprestado(U:IdUsuario)),
+    Us:Usuarios) = true if donosRegA?(A:Acervo, Us:Usuarios) = true /\
+    existeU?(Us:Usuarios, U:IdUsuario) = true .
+A:Acervo --> a
+L:IdLivro --> l
+U:IdUsuario --> u
+Us:Usuarios --> us
+donosRegA?(definirStatus(a, l, emprestado(u)), us)
+--->
+true
+rewrites: 19 in 0ms cpu (0ms real) (118012 rewrites/second)
+result Bool: true
+==========================================
+reduce in INV4-DEV : donosRegistrados?(devolver(biblioteca(a, us), l, u)) .
+rewrites: 8 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+Bye.

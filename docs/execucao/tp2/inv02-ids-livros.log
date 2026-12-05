@@ -1,0 +1,272 @@
+==========================================
+reduce in CONSTANTES : existeA?(item(li, ti, si), li) == (existeA?(nilA, li) or
+    getId(item(li, ti, si)) == li) .
+rewrites: 16 in 0ms cpu (0ms real) (5333333 rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : existeA?(item(li, ti, si), l) == (existeA?(nilA, l) or
+    getId(item(li, ti, si)) == l) .
+rewrites: 16 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA1-PASSO : existeA?(item(l, tx, sx) ; ac ; item(l, ti, si), l) == (
+    existeA?(item(l, tx, sx) ; ac, l) or getId(item(l, ti, si)) == l) .
+rewrites: 28 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA1-PASSO : existeA?(item(l, tx, sx) ; ac ; item(li, ti, si), l) == (
+    existeA?(item(l, tx, sx) ; ac, l) or getId(item(li, ti, si)) == l) .
+rewrites: 28 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA1-PASSO : existeA?(item(lx, tx, sx) ; ac ; item(l, ti, si), l) == (
+    existeA?(item(lx, tx, sx) ; ac, l) or getId(item(l, ti, si)) == l) .
+rewrites: 28 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA1-PASSO : existeA?(item(li, tx, sx) ; ac ; item(li, ti, si), l) ==
+    (existeA?(item(li, tx, sx) ; ac, l) or getId(item(li, ti, si)) == l) .
+rewrites: 28 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA1-PASSO : existeA?(item(lx, tx, sx) ; ac ; item(li, ti, si), l) ==
+    (existeA?(item(lx, tx, sx) ; ac, l) or getId(item(li, ti, si)) == l) .
+rewrites: 28 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : idsUnicosA?(item(li, ti, si)) == (not existeA?(nilA,
+    getId(item(li, ti, si))) and idsUnicosA?(nilA)) .
+rewrites: 14 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA2-PASSO : idsUnicosA?(item(li, tx, sx) ; ac ; item(li, ti, si)) ==
+    (not existeA?(item(li, tx, sx) ; ac, getId(item(li, ti, si))) and
+    idsUnicosA?(item(li, tx, sx) ; ac)) .
+rewrites: 34 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA2-PASSO : idsUnicosA?(item(lx, tx, sx) ; ac ; item(li, ti, si)) ==
+    (not existeA?(item(lx, tx, sx) ; ac, getId(item(li, ti, si))) and
+    idsUnicosA?(item(lx, tx, sx) ; ac)) .
+rewrites: 36 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : existeA?(definirStatus(nilA, l, st), l2) == existeA?(
+    nilA, l2) .
+rewrites: 4 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA3-PASSO : existeA?(definirStatus(item(l, tx, sx) ; ac, l, st), l)
+    == existeA?(item(l, tx, sx) ; ac, l) .
+rewrites: 20 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA3-PASSO : existeA?(definirStatus(item(l, tx, sx) ; ac, l, st), l2)
+    == existeA?(item(l, tx, sx) ; ac, l2) .
+rewrites: 20 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA3-PASSO : existeA?(definirStatus(item(l2, tx, sx) ; ac, l, st), l2)
+    == existeA?(item(l2, tx, sx) ; ac, l2) .
+rewrites: 20 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA3-PASSO : existeA?(definirStatus(item(lx, tx, sx) ; ac, l, st), l)
+    == existeA?(item(lx, tx, sx) ; ac, l) .
+rewrites: 20 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA3-PASSO : existeA?(definirStatus(item(lx, tx, sx) ; ac, l, st), l2)
+    == existeA?(item(lx, tx, sx) ; ac, l2) .
+rewrites: 20 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : idsUnicosA?(definirStatus(nilA, l, st)) == idsUnicosA?(
+    nilA) .
+rewrites: 4 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA4-PASSO : idsUnicosA?(definirStatus(item(l, tx, sx) ; ac, l, st))
+    == idsUnicosA?(item(l, tx, sx) ; ac) .
+rewrites: 16 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA4-PASSO : idsUnicosA?(definirStatus(item(lx, tx, sx) ; ac, l, st))
+    == idsUnicosA?(item(lx, tx, sx) ; ac) .
+rewrites: 17 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : existeA?(removerA(nilA, l), l2) == existeA?(nilA, l2) .
+rewrites: 4 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA5-PASSO : existeA?(removerA(item(l, tx, sx) ; ac, l), l2) ==
+    existeA?(item(l, tx, sx) ; ac, l2) .
+rewrites: 12 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA5-PASSO : existeA?(removerA(item(l2, tx, sx) ; ac, l), l2) ==
+    existeA?(item(l2, tx, sx) ; ac, l2) .
+rewrites: 21 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA5-PASSO : existeA?(removerA(item(lx, tx, sx) ; ac, l), l2) ==
+    existeA?(item(lx, tx, sx) ; ac, l2) .
+rewrites: 21 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : idsUnicosA?(nilA) implies idsUnicosA?(removerA(nilA, l))
+    .
+rewrites: 8 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA6-PASSO : idsUnicosA?(item(l, tx, sx) ; ac) implies idsUnicosA?(
+    removerA(item(l, tx, sx) ; ac, l)) .
+rewrites: 16 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA6-PASSO-T : idsUnicosA?(item(lx, tx, sx) ; ac) implies idsUnicosA?(
+    removerA(item(lx, tx, sx) ; ac, l)) .
+rewrites: 22 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LA6-PASSO-F : idsUnicosA?(item(lx, tx, sx) ; ac) implies idsUnicosA?(
+    removerA(item(lx, tx, sx) ; ac, l)) .
+rewrites: 22 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : idsUnicos?(bibliotecaVazia) .
+rewrites: 3 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV2-ADD : idsUnicos?(addLivro(biblioteca(a, us), l, t)) .
+*********** equation
+eq addLivro(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro, T:String) = if
+    podeAddLivro?(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro) then
+    biblioteca(A:Acervo ; item(L:IdLivro, T:String, disponivel), Us:Usuarios)
+    else biblioteca(A:Acervo, Us:Usuarios) fi .
+A:Acervo --> a
+Us:Usuarios --> us
+L:IdLivro --> l
+T:String --> t
+addLivro(biblioteca(a, us), l, t)
+--->
+if podeAddLivro?(biblioteca(a, us), l) then biblioteca(a ; item(l, t,
+    disponivel), us) else biblioteca(a, us) fi
+*********** equation
+eq podeAddLivro?(B:Biblioteca, L:IdLivro) = not pertence?(B:Biblioteca,
+    L:IdLivro) .
+B:Biblioteca --> biblioteca(a, us)
+L:IdLivro --> l
+podeAddLivro?(biblioteca(a, us), l)
+--->
+not pertence?(biblioteca(a, us), l)
+*********** equation
+eq pertence?(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro) = existeA?(A:Acervo,
+    L:IdLivro) .
+A:Acervo --> a
+Us:Usuarios --> us
+L:IdLivro --> l
+pertence?(biblioteca(a, us), l)
+--->
+existeA?(a, l)
+*********** equation
+eq existeA?(a, l) = false .
+empty substitution
+existeA?(a, l)
+--->
+false
+*********** equation
+eq not A:Bool = true xor A:Bool .
+A:Bool --> false
+not false
+--->
+true xor false
+*********** equation
+eq false xor A:Bool = A:Bool .
+A:Bool --> true
+true xor false
+--->
+true
+*********** equation
+(built-in equation for symbol if_then_else_fi)
+if true then biblioteca(a ; item(l, t, disponivel), us) else biblioteca(a, us)
+    fi
+--->
+biblioteca(a ; item(l, t, disponivel), us)
+*********** equation
+eq idsUnicos?(biblioteca(A:Acervo, Us:Usuarios)) = idsUnicosA?(A:Acervo) .
+A:Acervo --> a ; item(l, t, disponivel)
+Us:Usuarios --> us
+idsUnicos?(biblioteca(a ; item(l, t, disponivel), us))
+--->
+idsUnicosA?(a ; item(l, t, disponivel))
+*********** equation
+eq idsUnicosA?(A:Acervo ; I:Item) = not existeA?(A:Acervo, getId(I:Item)) and
+    idsUnicosA?(A:Acervo) .
+A:Acervo --> a
+I:Item --> item(l, t, disponivel)
+idsUnicosA?(a ; item(l, t, disponivel))
+--->
+not existeA?(a, getId(item(l, t, disponivel))) and idsUnicosA?(a)
+*********** equation
+eq getId(item(L:IdLivro, T:String, S:Status)) = L:IdLivro .
+L:IdLivro --> l
+T:String --> t
+S:Status --> disponivel
+getId(item(l, t, disponivel))
+--->
+l
+*********** equation
+eq existeA?(a, l) = false .
+empty substitution
+existeA?(a, l)
+--->
+false
+*********** equation
+eq not A:Bool = true xor A:Bool .
+A:Bool --> false
+not false
+--->
+true xor false
+*********** equation
+eq false xor A:Bool = A:Bool .
+A:Bool --> true
+true xor false
+--->
+true
+*********** equation
+eq idsUnicosA?(a) = true .
+empty substitution
+idsUnicosA?(a)
+--->
+true
+*********** equation
+eq true and A:Bool = A:Bool .
+A:Bool --> true
+true and true
+--->
+true
+rewrites: 15 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV2-REML : idsUnicos?(removerLivro(biblioteca(a, us), l)) .
+rewrites: 11 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV2-REG : idsUnicos?(registrarUsuario(biblioteca(a, us), u)) .
+rewrites: 9 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV2-REMU : idsUnicos?(removerUsuario(biblioteca(a, us), u)) .
+rewrites: 11 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV2-EMP : idsUnicos?(emprestar(biblioteca(a, us), l, u)) .
+rewrites: 18 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV2-DEV : idsUnicos?(devolver(biblioteca(a, us), l, u)) .
+rewrites: 8 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+Bye.
