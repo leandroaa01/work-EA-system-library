@@ -1,0 +1,77 @@
+*** INV-1 (R7): contagemOk?(B). Todo reduce dá true.
+
+sload casos.maude
+
+*** Lema LC: para todo A, qtdDisponiveisA(A) + qtdEmprestadosA(A) = totalA(A)
+
+reduce in CONSTANTES :
+  qtdDisponiveisA(nilA) + qtdEmprestadosA(nilA) == totalA(nilA) .
+
+fmod LC-PASSO is
+  protecting CONSTANTES .
+  *** hipótese de indução para a cauda ac
+  eq qtdDisponiveisA(ac) + qtdEmprestadosA(ac) = totalA(ac) .
+endfm
+
+*** passo, S = disponivel (rastreado)
+set trace on .
+reduce in LC-PASSO :
+  qtdDisponiveisA(item(lx, tx, disponivel) ; ac)
+  + qtdEmprestadosA(item(lx, tx, disponivel) ; ac)
+  == totalA(item(lx, tx, disponivel) ; ac) .
+set trace off .
+
+*** passo, S = emprestado(ux)
+reduce in LC-PASSO :
+  qtdDisponiveisA(item(lx, tx, emprestado(ux)) ; ac)
+  + qtdEmprestadosA(item(lx, tx, emprestado(ux)) ; ac)
+  == totalA(item(lx, tx, emprestado(ux)) ; ac) .
+
+reduce in CONSTANTES : contagemOk?(bibliotecaVazia) .
+
+*** LC vale para todo acervo, então este passo não usa hipótese de indução.
+fmod INV1-ESTADO is
+  protecting CONSTANTES .
+  protecting LEMA-LC .
+endfm
+
+reduce in INV1-ESTADO : contagemOk?(biblioteca(a, us)) .
+
+*** Ramos válidos. Os inválidos estão em INV-6.
+fmod INV1-ADD is
+  protecting VALIDO-ADD .
+  protecting LEMA-LC .
+endfm
+reduce in INV1-ADD : contagemOk?(addLivro(biblioteca(a, us), l, t)) .
+
+fmod INV1-REML is
+  protecting VALIDO-REML .
+  protecting LEMA-LC .
+endfm
+reduce in INV1-REML : contagemOk?(removerLivro(biblioteca(a, us), l)) .
+
+fmod INV1-REG is
+  protecting VALIDO-REG .
+  protecting LEMA-LC .
+endfm
+reduce in INV1-REG : contagemOk?(registrarUsuario(biblioteca(a, us), u)) .
+
+fmod INV1-REMU is
+  protecting VALIDO-REMU .
+  protecting LEMA-LC .
+endfm
+reduce in INV1-REMU : contagemOk?(removerUsuario(biblioteca(a, us), u)) .
+
+fmod INV1-EMP is
+  protecting VALIDO-EMP .
+  protecting LEMA-LC .
+endfm
+set trace on .
+reduce in INV1-EMP : contagemOk?(emprestar(biblioteca(a, us), l, u)) .
+set trace off .
+
+fmod INV1-DEV is
+  protecting VALIDO-DEV .
+  protecting LEMA-LC .
+endfm
+reduce in INV1-DEV : contagemOk?(devolver(biblioteca(a, us), l, u)) .

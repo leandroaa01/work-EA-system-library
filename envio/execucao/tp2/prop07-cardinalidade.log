@@ -1,0 +1,153 @@
+==========================================
+reduce in CONSTANTES : totalA(ix) == 1 + totalA(nilA) .
+rewrites: 6 in 0ms cpu (0ms real) (2000000 rewrites/second)
+result Bool: true
+==========================================
+reduce in LT1-PASSO : totalA(ix ; ac ; item(li, ti, si)) == 1 + totalA(ix ; ac)
+    .
+rewrites: 6 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : totalA(definirStatus(nilA, l, st)) == totalA(nilA) .
+rewrites: 4 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LT2-PASSO : totalA(definirStatus(item(l, tx, sx) ; ac, l, st)) ==
+    totalA(item(l, tx, sx) ; ac) .
+rewrites: 8 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LT2-PASSO : totalA(definirStatus(item(lx, tx, sx) ; ac, l, st)) ==
+    totalA(item(lx, tx, sx) ; ac) .
+rewrites: 8 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : existeA?(nilA, l) implies 1 + totalA(removerA(nilA, l))
+    == totalA(nilA) .
+rewrites: 11 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LT3-PASSO : existeA?(item(l, tx, sx) ; ac, l) implies 1 + totalA(
+    removerA(item(l, tx, sx) ; ac, l)) == totalA(item(l, tx, sx) ; ac) .
+rewrites: 18 in 0ms cpu (0ms real) (4500000 rewrites/second)
+result Bool: true
+==========================================
+reduce in LT3-PASSO-T : existeA?(item(lx, tx, sx) ; ac, l) implies 1 + totalA(
+    removerA(item(lx, tx, sx) ; ac, l)) == totalA(item(lx, tx, sx) ; ac) .
+rewrites: 24 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LT3-PASSO-F : not existeA?(item(lx, tx, sx) ; ac, l) .
+rewrites: 10 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in P7-ADD : totalLivros(addLivro(biblioteca(a, us), l, t)) == 1 +
+    totalLivros(biblioteca(a, us)) .
+*********** equation
+eq addLivro(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro, T:String) = if
+    podeAddLivro?(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro) then
+    biblioteca(A:Acervo ; item(L:IdLivro, T:String, disponivel), Us:Usuarios)
+    else biblioteca(A:Acervo, Us:Usuarios) fi .
+A:Acervo --> a
+Us:Usuarios --> us
+L:IdLivro --> l
+T:String --> t
+addLivro(biblioteca(a, us), l, t)
+--->
+if podeAddLivro?(biblioteca(a, us), l) then biblioteca(a ; item(l, t,
+    disponivel), us) else biblioteca(a, us) fi
+*********** equation
+eq podeAddLivro?(B:Biblioteca, L:IdLivro) = not pertence?(B:Biblioteca,
+    L:IdLivro) .
+B:Biblioteca --> biblioteca(a, us)
+L:IdLivro --> l
+podeAddLivro?(biblioteca(a, us), l)
+--->
+not pertence?(biblioteca(a, us), l)
+*********** equation
+eq pertence?(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro) = existeA?(A:Acervo,
+    L:IdLivro) .
+A:Acervo --> a
+Us:Usuarios --> us
+L:IdLivro --> l
+pertence?(biblioteca(a, us), l)
+--->
+existeA?(a, l)
+*********** equation
+eq existeA?(a, l) = false .
+empty substitution
+existeA?(a, l)
+--->
+false
+*********** equation
+eq not A:Bool = true xor A:Bool .
+A:Bool --> false
+not false
+--->
+true xor false
+*********** equation
+eq false xor A:Bool = A:Bool .
+A:Bool --> true
+true xor false
+--->
+true
+*********** equation
+(built-in equation for symbol if_then_else_fi)
+if true then biblioteca(a ; item(l, t, disponivel), us) else biblioteca(a, us)
+    fi
+--->
+biblioteca(a ; item(l, t, disponivel), us)
+*********** equation
+eq totalLivros(biblioteca(A:Acervo, Us:Usuarios)) = totalA(A:Acervo) .
+A:Acervo --> a ; item(l, t, disponivel)
+Us:Usuarios --> us
+totalLivros(biblioteca(a ; item(l, t, disponivel), us))
+--->
+totalA(a ; item(l, t, disponivel))
+*********** equation
+eq totalA(A:Acervo ; I:Item) = 1 + totalA(A:Acervo) .
+A:Acervo --> a
+I:Item --> item(l, t, disponivel)
+totalA(a ; item(l, t, disponivel))
+--->
+1 + totalA(a)
+*********** equation
+eq totalLivros(biblioteca(A:Acervo, Us:Usuarios)) = totalA(A:Acervo) .
+A:Acervo --> a
+Us:Usuarios --> us
+totalLivros(biblioteca(a, us))
+--->
+totalA(a)
+*********** equation
+(built-in equation for symbol _==_)
+1 + totalA(a) == 1 + totalA(a)
+--->
+true
+rewrites: 11 in 0ms cpu (0ms real) (159420 rewrites/second)
+result Bool: true
+==========================================
+reduce in P7-REML : 1 + totalLivros(removerLivro(biblioteca(a, us), l)) ==
+    totalLivros(biblioteca(a, us)) .
+rewrites: 13 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in VALIDO-REG : totalLivros(registrarUsuario(biblioteca(a, us), u)) ==
+    totalLivros(biblioteca(a, us)) .
+rewrites: 10 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in VALIDO-REMU : totalLivros(removerUsuario(biblioteca(a, us), u)) ==
+    totalLivros(biblioteca(a, us)) .
+rewrites: 12 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in P7-EMP : totalLivros(emprestar(biblioteca(a, us), l, u)) ==
+    totalLivros(biblioteca(a, us)) .
+rewrites: 19 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in P7-DEV : totalLivros(devolver(biblioteca(a, us), l, u)) ==
+    totalLivros(biblioteca(a, us)) .
+rewrites: 9 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+Bye.

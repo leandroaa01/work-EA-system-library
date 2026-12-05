@@ -1,0 +1,212 @@
+==========================================
+reduce in CONSTANTES : existeU?(u, u) == (existeU?(nilU, u) or u == u) .
+rewrites: 14 in 0ms cpu (0ms real) (4666666 rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : existeU?(u, u2) == (existeU?(nilU, u2) or u == u2) .
+rewrites: 14 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LU1-PASSO : existeU?(u & usc & u, u) == (existeU?(u & usc, u) or u ==
+    u) .
+rewrites: 24 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LU1-PASSO : existeU?(u & usc & u, u2) == (existeU?(u & usc, u2) or u
+    == u2) .
+rewrites: 24 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LU1-PASSO : existeU?(u2 & usc & u, u2) == (existeU?(u2 & usc, u2) or
+    u == u2) .
+rewrites: 24 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LU1-PASSO : existeU?(ux & usc & u, u) == (existeU?(ux & usc, u) or u
+    == u) .
+rewrites: 24 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LU1-PASSO : existeU?(ux & usc & u, u2) == (existeU?(ux & usc, u2) or
+    u == u2) .
+rewrites: 24 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : unicosU?(u) == (not existeU?(nilU, u) and unicosU?(
+    nilU)) .
+rewrites: 12 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LU2-PASSO : unicosU?(u & usc & u) == (not existeU?(u & usc, u) and
+    unicosU?(u & usc)) .
+rewrites: 28 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LU2-PASSO : unicosU?(ux & usc & u) == (not existeU?(ux & usc, u) and
+    unicosU?(ux & usc)) .
+rewrites: 30 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : existeU?(removerU(nilU, u), u2) == existeU?(nilU, u2) .
+rewrites: 4 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LU3-PASSO : existeU?(removerU(u & usc, u), u2) == existeU?(u & usc,
+    u2) .
+rewrites: 10 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LU3-PASSO : existeU?(removerU(u2 & usc, u), u2) == existeU?(u2 & usc,
+    u2) .
+rewrites: 18 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LU3-PASSO : existeU?(removerU(ux & usc, u), u2) == existeU?(ux & usc,
+    u2) .
+rewrites: 18 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : unicosU?(nilU) implies unicosU?(removerU(nilU, u)) .
+rewrites: 8 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LU4-PASSO : unicosU?(u & usc) implies unicosU?(removerU(u & usc, u))
+    .
+rewrites: 14 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LU4-PASSO-T : unicosU?(ux & usc) implies unicosU?(removerU(ux & usc,
+    u)) .
+rewrites: 19 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in LU4-PASSO-F : unicosU?(ux & usc) implies unicosU?(removerU(ux & usc,
+    u)) .
+rewrites: 19 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : usuariosUnicos?(bibliotecaVazia) .
+rewrites: 3 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV3-ADD : usuariosUnicos?(addLivro(biblioteca(a, us), l, t)) .
+rewrites: 9 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV3-REML : usuariosUnicos?(removerLivro(biblioteca(a, us), l)) .
+rewrites: 10 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV3-REG : usuariosUnicos?(registrarUsuario(biblioteca(a, us), u)) .
+*********** equation
+eq registrarUsuario(biblioteca(A:Acervo, Us:Usuarios), U:IdUsuario) = if
+    podeRegistrar?(biblioteca(A:Acervo, Us:Usuarios), U:IdUsuario) then
+    biblioteca(A:Acervo, Us:Usuarios & U:IdUsuario) else biblioteca(A:Acervo,
+    Us:Usuarios) fi .
+A:Acervo --> a
+Us:Usuarios --> us
+U:IdUsuario --> u
+registrarUsuario(biblioteca(a, us), u)
+--->
+if podeRegistrar?(biblioteca(a, us), u) then biblioteca(a, us & u) else
+    biblioteca(a, us) fi
+*********** equation
+eq podeRegistrar?(B:Biblioteca, U:IdUsuario) = not existeUsuario?(B:Biblioteca,
+    U:IdUsuario) .
+B:Biblioteca --> biblioteca(a, us)
+U:IdUsuario --> u
+podeRegistrar?(biblioteca(a, us), u)
+--->
+not existeUsuario?(biblioteca(a, us), u)
+*********** equation
+eq existeUsuario?(biblioteca(A:Acervo, Us:Usuarios), U:IdUsuario) = existeU?(
+    Us:Usuarios, U:IdUsuario) .
+A:Acervo --> a
+Us:Usuarios --> us
+U:IdUsuario --> u
+existeUsuario?(biblioteca(a, us), u)
+--->
+existeU?(us, u)
+*********** equation
+eq existeU?(us, u) = false .
+empty substitution
+existeU?(us, u)
+--->
+false
+*********** equation
+eq not A:Bool = true xor A:Bool .
+A:Bool --> false
+not false
+--->
+true xor false
+*********** equation
+eq false xor A:Bool = A:Bool .
+A:Bool --> true
+true xor false
+--->
+true
+*********** equation
+(built-in equation for symbol if_then_else_fi)
+if true then biblioteca(a, us & u) else biblioteca(a, us) fi
+--->
+biblioteca(a, us & u)
+*********** equation
+eq usuariosUnicos?(biblioteca(A:Acervo, Us:Usuarios)) = unicosU?(Us:Usuarios) .
+A:Acervo --> a
+Us:Usuarios --> us & u
+usuariosUnicos?(biblioteca(a, us & u))
+--->
+unicosU?(us & u)
+*********** equation
+eq unicosU?(Us:Usuarios & U:IdUsuario) = not existeU?(Us:Usuarios, U:IdUsuario)
+    and unicosU?(Us:Usuarios) .
+Us:Usuarios --> us
+U:IdUsuario --> u
+unicosU?(us & u)
+--->
+not existeU?(us, u) and unicosU?(us)
+*********** equation
+eq existeU?(us, u) = false .
+empty substitution
+existeU?(us, u)
+--->
+false
+*********** equation
+eq not A:Bool = true xor A:Bool .
+A:Bool --> false
+not false
+--->
+true xor false
+*********** equation
+eq false xor A:Bool = A:Bool .
+A:Bool --> true
+true xor false
+--->
+true
+*********** equation
+eq unicosU?(us) = true .
+empty substitution
+unicosU?(us)
+--->
+true
+*********** equation
+eq true and A:Bool = A:Bool .
+A:Bool --> true
+true and true
+--->
+true
+rewrites: 14 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV3-REMU : usuariosUnicos?(removerUsuario(biblioteca(a, us), u)) .
+rewrites: 12 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV3-EMP : usuariosUnicos?(emprestar(biblioteca(a, us), l, u)) .
+rewrites: 17 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV3-DEV : usuariosUnicos?(devolver(biblioteca(a, us), l, u)) .
+rewrites: 7 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+Bye.

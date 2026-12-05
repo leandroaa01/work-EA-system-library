@@ -1,0 +1,247 @@
+==========================================
+reduce in CONSTANTES : qtdDisponiveisA(nilA) + qtdEmprestadosA(nilA) == totalA(
+    nilA) .
+rewrites: 5 in 0ms cpu (0ms real) (5000000 rewrites/second)
+result Bool: true
+==========================================
+reduce in LC-PASSO : qtdDisponiveisA(item(lx, tx, disponivel) ; ac) +
+    qtdEmprestadosA(item(lx, tx, disponivel) ; ac) == totalA(item(lx, tx,
+    disponivel) ; ac) .
+*********** equation
+eq qtdDisponiveisA(item(L:IdLivro, T:String, disponivel) ; A:Acervo) = 1 +
+    qtdDisponiveisA(A:Acervo) .
+L:IdLivro --> lx
+T:String --> tx
+A:Acervo --> ac
+qtdDisponiveisA(item(lx, tx, disponivel) ; ac)
+--->
+1 + qtdDisponiveisA(ac)
+*********** equation
+eq qtdEmprestadosA(item(L:IdLivro, T:String, disponivel) ; A:Acervo) =
+    qtdEmprestadosA(A:Acervo) .
+L:IdLivro --> lx
+T:String --> tx
+A:Acervo --> ac
+qtdEmprestadosA(item(lx, tx, disponivel) ; ac)
+--->
+qtdEmprestadosA(ac)
+*********** equation
+eq qtdDisponiveisA(ac) + qtdEmprestadosA(ac) = totalA(ac) .
+empty substitution
+1 + qtdDisponiveisA(ac) + qtdEmprestadosA(ac)
+--->
+1 + totalA(ac)
+*********** equation
+eq totalA(I:Item ; A:Acervo) = 1 + totalA(A:Acervo) .
+I:Item --> item(lx, tx, disponivel)
+A:Acervo --> ac
+totalA(item(lx, tx, disponivel) ; ac)
+--->
+1 + totalA(ac)
+*********** equation
+(built-in equation for symbol _==_)
+1 + totalA(ac) == 1 + totalA(ac)
+--->
+true
+rewrites: 5 in 0ms cpu (0ms real) (50000 rewrites/second)
+result Bool: true
+==========================================
+reduce in LC-PASSO : qtdDisponiveisA(item(lx, tx, emprestado(ux)) ; ac) +
+    qtdEmprestadosA(item(lx, tx, emprestado(ux)) ; ac) == totalA(item(lx, tx,
+    emprestado(ux)) ; ac) .
+rewrites: 5 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CONSTANTES : contagemOk?(bibliotecaVazia) .
+rewrites: 10 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV1-ESTADO : contagemOk?(biblioteca(a, us)) .
+rewrites: 6 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV1-ADD : contagemOk?(addLivro(biblioteca(a, us), l, t)) .
+rewrites: 13 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV1-REML : contagemOk?(removerLivro(biblioteca(a, us), l)) .
+rewrites: 14 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV1-REG : contagemOk?(registrarUsuario(biblioteca(a, us), u)) .
+rewrites: 13 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV1-REMU : contagemOk?(removerUsuario(biblioteca(a, us), u)) .
+rewrites: 15 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in INV1-EMP : contagemOk?(emprestar(biblioteca(a, us), l, u)) .
+*********** equation
+eq emprestar(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro, U:IdUsuario) = if
+    podeEmprestar?(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro, U:IdUsuario)
+    then biblioteca(definirStatus(A:Acervo, L:IdLivro, emprestado(
+    U:IdUsuario)), Us:Usuarios) else biblioteca(A:Acervo, Us:Usuarios) fi .
+A:Acervo --> a
+Us:Usuarios --> us
+L:IdLivro --> l
+U:IdUsuario --> u
+emprestar(biblioteca(a, us), l, u)
+--->
+if podeEmprestar?(biblioteca(a, us), l, u) then biblioteca(definirStatus(a, l,
+    emprestado(u)), us) else biblioteca(a, us) fi
+*********** equation
+eq podeEmprestar?(B:Biblioteca, L:IdLivro, U:IdUsuario) = ((qtdDe(B:Biblioteca,
+    U:IdUsuario) < limiteEmprestimos and disponivel?(B:Biblioteca, L:IdLivro))
+    and pertence?(B:Biblioteca, L:IdLivro)) and existeUsuario?(B:Biblioteca,
+    U:IdUsuario) .
+B:Biblioteca --> biblioteca(a, us)
+L:IdLivro --> l
+U:IdUsuario --> u
+podeEmprestar?(biblioteca(a, us), l, u)
+--->
+((qtdDe(biblioteca(a, us), u) < limiteEmprestimos and disponivel?(biblioteca(a,
+    us), l)) and pertence?(biblioteca(a, us), l)) and existeUsuario?(
+    biblioteca(a, us), u)
+*********** equation
+eq qtdDe(biblioteca(A:Acervo, Us:Usuarios), U:IdUsuario) = totalA(livrosDeA(
+    A:Acervo, U:IdUsuario)) .
+A:Acervo --> a
+Us:Usuarios --> us
+U:IdUsuario --> u
+qtdDe(biblioteca(a, us), u)
+--->
+totalA(livrosDeA(a, u))
+*********** equation
+eq limiteEmprestimos = 3 .
+empty substitution
+limiteEmprestimos
+--->
+3
+*********** equation
+eq totalA(livrosDeA(a, u)) < 3 = true .
+empty substitution
+totalA(livrosDeA(a, u)) < 3
+--->
+true
+*********** equation
+eq disponivel?(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro) = disponivelA?(
+    A:Acervo, L:IdLivro) .
+A:Acervo --> a
+Us:Usuarios --> us
+L:IdLivro --> l
+disponivel?(biblioteca(a, us), l)
+--->
+disponivelA?(a, l)
+*********** equation
+eq disponivelA?(a, l) = true .
+empty substitution
+disponivelA?(a, l)
+--->
+true
+*********** equation
+eq true and A:Bool = A:Bool .
+A:Bool --> true
+true and true
+--->
+true
+*********** equation
+eq pertence?(biblioteca(A:Acervo, Us:Usuarios), L:IdLivro) = existeA?(A:Acervo,
+    L:IdLivro) .
+A:Acervo --> a
+Us:Usuarios --> us
+L:IdLivro --> l
+pertence?(biblioteca(a, us), l)
+--->
+existeA?(a, l)
+*********** equation
+eq existeA?(a, l) = true .
+empty substitution
+existeA?(a, l)
+--->
+true
+*********** equation
+eq true and A:Bool = A:Bool .
+A:Bool --> true
+true and true
+--->
+true
+*********** equation
+eq existeUsuario?(biblioteca(A:Acervo, Us:Usuarios), U:IdUsuario) = existeU?(
+    Us:Usuarios, U:IdUsuario) .
+A:Acervo --> a
+Us:Usuarios --> us
+U:IdUsuario --> u
+existeUsuario?(biblioteca(a, us), u)
+--->
+existeU?(us, u)
+*********** equation
+eq existeU?(us, u) = true .
+empty substitution
+existeU?(us, u)
+--->
+true
+*********** equation
+eq true and A:Bool = A:Bool .
+A:Bool --> true
+true and true
+--->
+true
+*********** equation
+(built-in equation for symbol if_then_else_fi)
+if true then biblioteca(definirStatus(a, l, emprestado(u)), us) else
+    biblioteca(a, us) fi
+--->
+biblioteca(definirStatus(a, l, emprestado(u)), us)
+*********** equation
+eq contagemOk?(B:Biblioteca) = qtdEmprestados(B:Biblioteca) + qtdDisponiveis(
+    B:Biblioteca) == totalLivros(B:Biblioteca) .
+B:Biblioteca --> biblioteca(definirStatus(a, l, emprestado(u)), us)
+contagemOk?(biblioteca(definirStatus(a, l, emprestado(u)), us))
+--->
+qtdEmprestados(biblioteca(definirStatus(a, l, emprestado(u)), us)) +
+    qtdDisponiveis(biblioteca(definirStatus(a, l, emprestado(u)), us)) ==
+    totalLivros(biblioteca(definirStatus(a, l, emprestado(u)), us))
+*********** equation
+eq qtdEmprestados(biblioteca(A:Acervo, Us:Usuarios)) = qtdEmprestadosA(
+    A:Acervo) .
+A:Acervo --> definirStatus(a, l, emprestado(u))
+Us:Usuarios --> us
+qtdEmprestados(biblioteca(definirStatus(a, l, emprestado(u)), us))
+--->
+qtdEmprestadosA(definirStatus(a, l, emprestado(u)))
+*********** equation
+eq qtdDisponiveis(biblioteca(A:Acervo, Us:Usuarios)) = qtdDisponiveisA(
+    A:Acervo) .
+A:Acervo --> definirStatus(a, l, emprestado(u))
+Us:Usuarios --> us
+qtdDisponiveis(biblioteca(definirStatus(a, l, emprestado(u)), us))
+--->
+qtdDisponiveisA(definirStatus(a, l, emprestado(u)))
+*********** equation
+eq qtdDisponiveisA(A:Acervo) + qtdEmprestadosA(A:Acervo) = totalA(A:Acervo) .
+A:Acervo --> definirStatus(a, l, emprestado(u))
+qtdDisponiveisA(definirStatus(a, l, emprestado(u))) + qtdEmprestadosA(
+    definirStatus(a, l, emprestado(u)))
+--->
+totalA(definirStatus(a, l, emprestado(u)))
+*********** equation
+eq totalLivros(biblioteca(A:Acervo, Us:Usuarios)) = totalA(A:Acervo) .
+A:Acervo --> definirStatus(a, l, emprestado(u))
+Us:Usuarios --> us
+totalLivros(biblioteca(definirStatus(a, l, emprestado(u)), us))
+--->
+totalA(definirStatus(a, l, emprestado(u)))
+*********** equation
+(built-in equation for symbol _==_)
+totalA(definirStatus(a, l, emprestado(u))) == totalA(definirStatus(a, l,
+    emprestado(u)))
+--->
+true
+rewrites: 21 in 0ms cpu (0ms real) (169354 rewrites/second)
+result Bool: true
+==========================================
+reduce in INV1-DEV : contagemOk?(devolver(biblioteca(a, us), l, u)) .
+rewrites: 11 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+Bye.

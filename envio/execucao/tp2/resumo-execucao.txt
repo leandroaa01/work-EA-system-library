@@ -1,0 +1,30 @@
+data:    2026-12-04 01:12:22 -0300
+maude:   3.5.1
+sistema: Darwin 25.6.0 arm64
+
+arquivo                       reduces     true   avisos  status
+inv01-contagem                     11       11        0  OK
+inv02-ids-livros                   34       34        0  OK
+inv03-ids-usuarios                 25       25        0  OK
+inv04-emprestimos                  48       48        0  OK
+inv05-limite                       58       58        0  OK
+inv06-operacoes-invalidas          48       48        0  OK
+prop07-cardinalidade               15       15        0  OK
+prop08-devolver-emprestar          19       19        0  OK
+
+# inv01-contagem: 12 comparações; 12 com lados idênticos; B=0 C=0 D=0 E=0
+# inv02-ids-livros: 84 comparações; 47 com lados idênticos; B=37 C=0 D=0 E=0
+# inv03-ids-usuarios: 58 comparações; 31 com lados idênticos; B=27 C=0 D=0 E=0
+# inv04-emprestimos: 48 comparações; 23 com lados idênticos; B=20 C=2 D=3 E=0
+# inv05-limite: 107 comparações; 63 com lados idênticos; B=42 C=2 D=0 E=0
+# inv06-operacoes-invalidas: 68 comparações; 63 com lados idênticos; B=0 C=0 D=5 E=0
+# prop07-cardinalidade: 22 comparações; 17 com lados idênticos; B=4 C=1 D=0 E=0
+# prop08-devolver-emprestar: 34 comparações; 21 com lados idênticos; B=13 C=0 D=0 E=0
+auditoria do ==: nenhuma comparação na categoria E
+
+exploração (search): OK (4 sem solução, 6 com solução)
+regressão TP1 (demo): OK, igual a docs/execucao/log-demo.txt
+regressão TP1 (verificacao): OK, igual a docs/execucao/log-verificacao.txt
+mutantes: OK (mutantes detectados: 12 de 12)
+
+RESULTADO: tudo conferiu. Logs em docs/execucao/tp2/

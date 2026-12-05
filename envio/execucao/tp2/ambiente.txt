@@ -1,0 +1,3 @@
+data:    2026-12-04 01:12:22 -0300
+maude:   3.5.1
+sistema: Darwin 25.6.0 arm64
