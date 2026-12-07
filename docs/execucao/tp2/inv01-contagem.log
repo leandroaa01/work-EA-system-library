@@ -1,7 +1,7 @@
 ==========================================
 reduce in CONSTANTES : qtdDisponiveisA(nilA) + qtdEmprestadosA(nilA) == totalA(
     nilA) .
-rewrites: 5 in 0ms cpu (0ms real) (5000000 rewrites/second)
+rewrites: 5 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in LC-PASSO : qtdDisponiveisA(item(lx, tx, disponivel) ; ac) +
@@ -43,7 +43,7 @@ totalA(item(lx, tx, disponivel) ; ac)
 1 + totalA(ac) == 1 + totalA(ac)
 --->
 true
-rewrites: 5 in 0ms cpu (0ms real) (50000 rewrites/second)
+rewrites: 5 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in LC-PASSO : qtdDisponiveisA(item(lx, tx, emprestado(ux)) ; ac) +
@@ -238,7 +238,7 @@ totalA(definirStatus(a, l, emprestado(u))) == totalA(definirStatus(a, l,
     emprestado(u)))
 --->
 true
-rewrites: 21 in 0ms cpu (0ms real) (169354 rewrites/second)
+rewrites: 21 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in INV1-DEV : contagemOk?(devolver(biblioteca(a, us), l, u)) .

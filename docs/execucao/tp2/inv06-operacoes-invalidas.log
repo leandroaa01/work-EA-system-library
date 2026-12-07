@@ -1,6 +1,6 @@
 ==========================================
 reduce in INV6-ADD : addLivro(biblioteca(a, us), l, t) == biblioteca(a, us) .
-rewrites: 8 in 0ms cpu (0ms real) (2666666 rewrites/second)
+rewrites: 8 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in INV6-ADD : diagAddLivro(biblioteca(a, us), l) == errIdRepetido .
@@ -9,7 +9,7 @@ result Bool: true
 ==========================================
 reduce in INV6-ADD : invarianteTP2?(biblioteca(a, us), u2) implies
     invarianteTP2?(addLivro(biblioteca(a, us), l, t), u2) .
-rewrites: 42 in 0ms cpu (0ms real) (7000000 rewrites/second)
+rewrites: 42 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in INV6-REML-1 : removerLivro(biblioteca(a, us), l) == biblioteca(a, us)
@@ -129,7 +129,7 @@ result Bool: true
 ==========================================
 reduce in INV6-EMP-2 : invarianteTP2?(biblioteca(a, us), u2) implies
     invarianteTP2?(emprestar(biblioteca(a, us), l, u), u2) .
-rewrites: 47 in 0ms cpu (0ms real) (23500000 rewrites/second)
+rewrites: 47 in 1ms cpu (0ms real) (47000 rewrites/second)
 result Bool: true
 ==========================================
 reduce in INV6-EMP-3 : emprestar(biblioteca(a, us), l, u) == biblioteca(a, us)
@@ -296,7 +296,7 @@ biblioteca(a, us)
 biblioteca(a, us) == biblioteca(a, us)
 --->
 true
-rewrites: 18 in 0ms cpu (0ms real) (243243 rewrites/second)
+rewrites: 18 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in INV6-EMP-4 : diagEmprestar(biblioteca(a, us), l, u) ==
@@ -334,7 +334,7 @@ result Bool: true
 ==========================================
 reduce in INV6-DEV-2 : invarianteTP2?(biblioteca(a, us), u2) implies
     invarianteTP2?(devolver(biblioteca(a, us), l, u), u2) .
-rewrites: 40 in 0ms cpu (0ms real) (10000000 rewrites/second)
+rewrites: 40 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in VALIDO-ADD : diagAddLivro(biblioteca(a, us), l) == ok .
@@ -523,7 +523,7 @@ ok
 ok == ok
 --->
 true
-rewrites: 22 in 0ms cpu (0ms real) (186440 rewrites/second)
+rewrites: 22 in 1ms cpu (0ms real) (22000 rewrites/second)
 result Bool: true
 ==========================================
 reduce in INV6-DEV-OK-F : not possuiA?(a, u, l) .

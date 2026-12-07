@@ -1,10 +1,10 @@
 ==========================================
 reduce in DEMO-BIBLIOTECA : totalLivros(lib0) .
-rewrites: 192 in 0ms cpu (0ms real) (21333333 rewrites/second)
+rewrites: 192 in 0ms cpu (0ms real) (~ rewrites/second)
 result NzNat: 5
 ==========================================
 reduce in DEMO-BIBLIOTECA : totalUsuarios(lib0) .
-rewrites: 190 in 0ms cpu (0ms real) (19000000 rewrites/second)
+rewrites: 190 in 0ms cpu (0ms real) (~ rewrites/second)
 result NzNat: 4
 ==========================================
 reduce in DEMO-BIBLIOTECA : pertence?(lib0, l1) .
@@ -20,7 +20,7 @@ rewrites: 187 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in DEMO-BIBLIOTECA : qtdEmprestados(lib0) .
-rewrites: 187 in 0ms cpu (0ms real) (26714285 rewrites/second)
+rewrites: 187 in 0ms cpu (0ms real) (~ rewrites/second)
 result Zero: 0
 ==========================================
 reduce in DEMO-BIBLIOTECA : qtdDisponiveis(lib0) .
@@ -28,23 +28,23 @@ rewrites: 192 in 0ms cpu (0ms real) (~ rewrites/second)
 result NzNat: 5
 ==========================================
 reduce in DEMO-BIBLIOTECA : totalLivros(lib1) .
-rewrites: 917 in 0ms cpu (0ms real) (83363636 rewrites/second)
+rewrites: 917 in 0ms cpu (0ms real) (~ rewrites/second)
 result NzNat: 6
 ==========================================
 reduce in DEMO-BIBLIOTECA : qtdEmprestados(lib1) .
-rewrites: 915 in 0ms cpu (0ms real) (130714285 rewrites/second)
+rewrites: 915 in 0ms cpu (0ms real) (~ rewrites/second)
 result NzNat: 4
 ==========================================
 reduce in DEMO-BIBLIOTECA : qtdDisponiveis(lib1) .
-rewrites: 913 in 0ms cpu (0ms real) (53705882 rewrites/second)
+rewrites: 913 in 0ms cpu (0ms real) (~ rewrites/second)
 result NzNat: 2
 ==========================================
 reduce in DEMO-BIBLIOTECA : possui?(lib1, ana, l1) .
-rewrites: 912 in 0ms cpu (0ms real) (50666666 rewrites/second)
+rewrites: 912 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in DEMO-BIBLIOTECA : possui?(lib1, bruno, l3) .
-rewrites: 920 in 0ms cpu (0ms real) (28750000 rewrites/second)
+rewrites: 920 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: false
 ==========================================
 reduce in DEMO-BIBLIOTECA : possui?(lib1, carla, l3) .
@@ -52,11 +52,11 @@ rewrites: 920 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in DEMO-BIBLIOTECA : disponivel?(lib1, l1) .
-rewrites: 910 in 0ms cpu (0ms real) (70000000 rewrites/second)
+rewrites: 910 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: false
 ==========================================
 reduce in DEMO-BIBLIOTECA : disponivel?(lib1, l6) .
-rewrites: 930 in 0ms cpu (0ms real) (37200000 rewrites/second)
+rewrites: 930 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in DEMO-BIBLIOTECA : totalLivros(bibliotecaVazia) .
@@ -82,7 +82,7 @@ result Acervo: item(livro(1), "Dom Casmurro", emprestado(usuario(1))) ; item(
     "Vidas Secas", emprestado(usuario(1)))
 ==========================================
 reduce in DEMO-BIBLIOTECA : qtdDe(lib1, ana) .
-rewrites: 935 in 0ms cpu (0ms real) (51944444 rewrites/second)
+rewrites: 935 in 0ms cpu (0ms real) (~ rewrites/second)
 result NzNat: 3
 ==========================================
 reduce in DEMO-BIBLIOTECA : livrosDe(lib1, davi) .
@@ -106,7 +106,7 @@ result Bool: true
 ==========================================
 reduce in DEMO-BIBLIOTECA : totalLivros(addLivro(lib1, l7, "Novo titulo")) == 1
     + totalLivros(lib1) .
-rewrites: 985 in 0ms cpu (0ms real) (54722222 rewrites/second)
+rewrites: 985 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in DEMO-BIBLIOTECA : totalLivros(removerLivro(devolver(emprestar(lib0,
@@ -221,7 +221,7 @@ rewrites: 1064 in 0ms cpu (0ms real) (~ rewrites/second)
 result NzNat: 5
 ==========================================
 reduce in DEMO-BIBLIOTECA : podeEmprestar?(lib1, l5, ana) .
-rewrites: 1034 in 0ms cpu (0ms real) (~ rewrites/second)
+rewrites: 1034 in 1ms cpu (0ms real) (1034000 rewrites/second)
 result Bool: false
 ==========================================
 reduce in DEMO-BIBLIOTECA : podeEmprestar?(lib1, l5, bruno) .
@@ -287,7 +287,7 @@ result Bool: true
 reduce in DEMO-BIBLIOTECA : contagemOk?(h1) and contagemOk?(h2) and
     contagemOk?(h3) and contagemOk?(h4) and contagemOk?(h5) and contagemOk?(h6)
     and contagemOk?(h7) .
-rewrites: 4313 in 0ms cpu (0ms real) (~ rewrites/second)
+rewrites: 4313 in 1ms cpu (0ms real) (4313000 rewrites/second)
 result Bool: true
 ==========================================
 reduce in DEMO-BIBLIOTECA : contagemOk?(emprestar(lib1, l1, bruno)) and
@@ -307,7 +307,7 @@ reduce in DEMO-BIBLIOTECA : invariante?(addLivro(lib1, l7, "Novo")) and
     idsUnicos?(addLivro(lib1, l7, "Novo")) and idsUnicos?(addLivro(lib1, l1,
     "Repetido")) and invariante?(removerUsuario(lib1, davi)) and invariante?(
     emprestar(lib1, l5, ana)) .
-rewrites: 2618 in 0ms cpu (0ms real) (40906250 rewrites/second)
+rewrites: 2618 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in DEMO-BIBLIOTECA : idsUnicos?(ruim1) .
@@ -331,7 +331,7 @@ rewrites: 41 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in CONFERENCIA : secaoA? .
-rewrites: 12712 in 0ms cpu (0ms real) (334526315 rewrites/second)
+rewrites: 12712 in 1ms cpu (0ms real) (12712000 rewrites/second)
 result Bool: true
 ==========================================
 reduce in CONFERENCIA : secaoC? .
@@ -343,7 +343,7 @@ rewrites: 2838 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in CONFERENCIA : secaoE? .
-rewrites: 7879 in 0ms cpu (0ms real) (~ rewrites/second)
+rewrites: 7879 in 1ms cpu (0ms real) (7879000 rewrites/second)
 result Bool: true
 ==========================================
 reduce in CONFERENCIA : secaoF? .
@@ -351,11 +351,11 @@ rewrites: 11060 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in CONFERENCIA : secaoG? .
-rewrites: 14621 in 0ms cpu (0ms real) (31854030 rewrites/second)
+rewrites: 14621 in 1ms cpu (0ms real) (14621000 rewrites/second)
 result Bool: true
 ==========================================
 reduce in CONFERENCIA : todos? .
-rewrites: 50615 in 0ms cpu (1ms real) (~ rewrites/second)
+rewrites: 50615 in 2ms cpu (1ms real) (25307500 rewrites/second)
 result Bool: true
 ==========================================
 reduce in DEMO-BIBLIOTECA : totalLivros(addLivro(biblioteca(item(livro(1),
@@ -514,7 +514,7 @@ totalA(nilA)
 1 + 1
 --->
 2
-rewrites: 20 in 0ms cpu (0ms real) (155038 rewrites/second)
+rewrites: 20 in 0ms cpu (0ms real) (~ rewrites/second)
 result NzNat: 2
 ==========================================
 reduce in DEMO-BIBLIOTECA : contagemOk?(biblioteca(item(livro(1),
@@ -912,7 +912,7 @@ if false then biblioteca(definirStatus(item(livro(1), "Dom Casmurro",
     biblioteca(item(livro(1), "Dom Casmurro", disponivel), usuario(1)) fi
 --->
 biblioteca(item(livro(1), "Dom Casmurro", disponivel), usuario(1))
-rewrites: 37 in 0ms cpu (0ms real) (149193 rewrites/second)
+rewrites: 37 in 0ms cpu (0ms real) (~ rewrites/second)
 result Biblioteca: biblioteca(item(livro(1), "Dom Casmurro", disponivel),
     usuario(1))
 Bye.

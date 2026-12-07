@@ -1,0 +1,453 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\path{#1}}
+\lstset{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  breakatwhitespace=false,
+  breakautoindent=true,
+  breakindent=1em,
+  postbreak=\mbox{\textcolor{gray}{\tiny$\hookrightarrow$}\space},
+  frame=single,
+  xleftmargin=0.5em,
+  xrightmargin=0.5em
+}
+
+\title{TP2 --- Invariantes e provas da biblioteca em Maude\\[0.4em]
+\large Relatório, versão 2.0}
+\author{Carlos Alberto de Lima Neto \and Eduardo Nestor Ferreira Marinho \\
+Guilherme Augusto Pondofe Santana \and Leandro Andrade de Araujo \\
+Lucas Apolônio \and Maria Fernanda Magalhaes Freitas}
+\date{7 de dezembro de 2026\\DIM0167 --- Estruturas Algébricas, UFRN\\Professor: Valdigleis S. Costa}
+
+\begin{document}
+\maketitle
+
+\section{Escopo e status das evidências}
+
+Este relatório descreve as propriedades codificadas em \code{src/provas/} e os resultados da execução realizada em 7 de dezembro de 2026. O executável disponível nesta máquina informou a identificação \code{git-2a2eef}; portanto, esta versão não atribui a execução ao Maude 3.5.1.
+
+Os arquivos contêm \emph{proof scores}: módulos com constantes, hipóteses equacionais e objetivos reduzidos com \code{reduce}. Um resultado \code{true} confirma a redução do objetivo naquele módulo e sob aquelas hipóteses. Ele não é, por si só, uma prova automática de que a indução é válida nem de que os casos enumerados são exaustivos. A justificativa de indução e de cobertura de casos abaixo é o argumento matemático do grupo, apoiado pelas reduções registradas nos logs.
+
+Na execução atual, os cinco arquivos de prova contêm 133 comandos \code{reduce}; todos retornaram \code{result Bool: true}, sem avisos. O script também comparou as saídas de regressão do TP1 com os registros de referência e informou sucesso. Esses resultados verificam os comandos e as saídas listados, não certificam automaticamente o argumento matemático nem a especificação inteira.
+
+\begin{longtable}{p{0.20\textwidth}p{0.21\textwidth}p{0.49\textwidth}}
+\toprule
+Propriedade & Evidência & Limite da afirmação \\
+\midrule
+\endfirsthead
+\toprule Propriedade & Evidência & Limite da afirmação \\
+\midrule
+\endhead
+INV-1 --- contagem & 11 reduções & Lema estrutural sobre todo acervo; conexão com \code{Biblioteca} pelas equações de consulta. \\
+INV-2 --- ids de livros únicos & 34 reduções & Preservação em casos válidos; os casos inválidos são cobertos pelo score de operação inválida, sob a hipótese composta declarada. \\
+INV-3 --- usuários únicos & 25 reduções & Preservação em casos válidos; os casos inválidos são cobertos pelo score de operação inválida, sob a hipótese composta declarada. \\
+INV-6 --- operações inválidas & 48 reduções & Casos de guarda e diagnóstico codificados nos módulos; exaustividade é justificada por partição no relatório. \\
+PROP-7 --- cardinalidade & 15 reduções & Relações antes/depois sob as pré-condições das operações válidas. \\
+\bottomrule
+\end{longtable}
+
+As cinco propriedades cobrem o mínimo quantitativo: INV-1 a INV-3 são propriedades de estado; INV-1 envolve cardinalidade; INV-6 trata operações inválidas. PROP-7 é uma propriedade adicional antes/depois. As propriedades E2, E3 e E4 não recebem prova indutiva própria nesta entrega: suas guardas são descritas, mas isso não demonstra que sejam invariantes de estado.
+
+\section{Especificação examinada}
+
+A especificação original está em \code{src/biblioteca.maude}. \code{src/invariantes.maude} importa \code{DIAGNOSTICO}, que protege \code{BIBLIOTECA}; os scores importam esse módulo via \code{src/provas/casos.maude}. A especificação do TP1 não foi alterada nesta versão.
+
+O estado tem a forma \code{biblioteca(Acervo, Usuarios)}. O estado inicial \code{bibliotecaVazia} reduz a \code{biblioteca(nilA, nilU)}. \code{Acervo} é construído por itens e pelo monóide associativo \code{_;_}, com identidade \code{nilA}. \code{Usuarios} é construído por identificadores e pelo monóide \code{_&_}, com identidade \code{nilU}. O identificador do livro e o do usuário são sorts distintos. Os estados são termos equacionais; as regras \code{rl} em \code{verificacao.maude} são usadas para exploração e não são o fundamento das provas por indução aqui descritas.
+
+As seis operações que podem devolver um novo estado são:
+
+\begin{longtable}{p{0.23\textwidth}p{0.38\textwidth}p{0.29\textwidth}}
+\toprule Operação & Guarda real & Efeito quando aceita \\
+\midrule
+\endfirsthead
+\toprule Operação & Guarda real & Efeito quando aceita \\
+\midrule
+\endhead
+\code{addLivro(B,L,T)} & \code{not pertence?(B,L)} & Acrescenta \code{item(L,T,disponivel)}. \\
+\code{removerLivro(B,L)} & \code{pertence?(B,L) and disponivel?(B,L)} & Remove a primeira ocorrência do identificador. \\
+\code{registrarUsuario(B,U)} & \code{not existeUsuario?(B,U)} & Acrescenta \code{U} à lista de usuários. \\
+\code{removerUsuario(B,U)} & \code{existeUsuario?(B,U) and qtdDe(B,U) == 0} & Remove \code{U} da lista. \\
+\code{emprestar(B,L,U)} & Usuário existe, livro existe e está disponível, e \code{qtdDe(B,U) < 3} & Altera o status para \code{emprestado(U)}. \\
+\code{devolver(B,L,U)} & \code{possui?(B,U,L)} & Altera o status para \code{disponivel}. \\
+\bottomrule
+\end{longtable}
+
+Em todos os casos, a equação retorna o estado original no ramo \code{else}. As operações de diagnóstico \code{diagX} informam \code{ok} ou o primeiro erro segundo a ordem dos testes escrita em \code{biblioteca.maude}.
+
+\begin{longtable}{p{0.21\textwidth}p{0.30\textwidth}p{0.39\textwidth}}
+\toprule Regra do TP1 & Correspondência na especificação & Resultado neste relatório \\
+\midrule
+\endfirsthead
+\toprule Regra do TP1 & Correspondência na especificação & Resultado neste relatório \\
+\midrule
+\endhead
+R1 --- emprestar livro do acervo & \code{podeEmprestar?}, \code{emprestar}, \code{diagEmprestar} & Recusa coberta por INV-6; não há prova isolada de correção funcional completa. \\
+R2 --- não emprestar livro já emprestado & \code{disponivel?}, \code{podeEmprestar?}, \code{diagEmprestar} & Recusa coberta por INV-6. \\
+R3 --- devolver torna disponível & \code{devolver}, \code{definirStatus} & Não é objeto de um teorema independente nesta versão. \\
+R4 --- devolução pelo usuário correto & \code{possui?}, \code{podeDevolver?}, \code{diagDevolver} & Recusa coberta por INV-6; não há prova geral adicional de posse. \\
+R5 --- remover apenas livro disponível & \code{podeRemoverLivro?}, \code{removerLivro}, \code{diagRemoverLivro} & Recusa coberta por INV-6. \\
+R6 --- ids de livro sem repetição & \code{idsUnicosA?}, \code{idsUnicos?}, \code{podeAddLivro?} & INV-2, sob a hipótese de alcançabilidade e argumento indutivo descrito. \\
+R7 --- contagem por status & \code{qtdDisponiveisA}, \code{qtdEmprestadosA}, \code{totalA} & INV-1, vale para qualquer acervo formado pelos construtores da especificação. \\
+E1 --- usuário sem duplicação & \code{unicosU?}, \code{usuariosUnicos?}, \code{podeRegistrar?} & INV-3, sob a hipótese de alcançabilidade e argumento indutivo descrito. \\
+E2 --- não remover usuário com empréstimos & \code{podeRemoverUsuario?}, \code{removerUsuario} & Guarda presente; sem prova indutiva de \code{donosRegistrados?} nesta versão. \\
+E3 --- emprestar somente a usuário registrado & \code{podeEmprestar?} & Guarda presente; sem prova indutiva própria nesta versão. \\
+E4 --- máximo de três empréstimos & \code{limiteEmprestimos = 3}, \code{podeEmprestar?} & Guarda presente; \code{limiteOk?} não foi provado como invariante alcançável. \\
+\bottomrule
+\end{longtable}
+
+\section{Método e hipóteses}
+
+Os módulos em \code{casos.maude} introduzem constantes como \code{a}, \code{us}, \code{l}, \code{u}, \code{ac} e \code{usc}. Elas deixam os objetivos simbólicos e permitem aplicar as equações da especificação. Para um passo estrutural em \code{Acervo}, a forma examinada é \code{item(...); ac}; em \code{Usuarios}, é \code{ux & usc}. A hipótese de indução é adicionada como equação no módulo do caso.
+
+O método requer dois argumentos além da saída do Maude:
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Indução estrutural:} demonstrar a base e o passo para as listas/acervos, e depois demonstrar que o estado inicial satisfaz a propriedade e que cada operação preserva a propriedade nos ramos válidos e inválidos pertinentes.
+\item \textbf{Exaustividade das análises:} justificar que os subcasos cobrem os valores possíveis das guardas, comparações de identificadores e contagens naturais. O score executa os subcasos escritos; não gera nem valida automaticamente essa partição.
+\end{enumerate}
+
+Os casos booleanos são separados em \code{true} e \code{false}. Para a contagem de empréstimos com limite 3, a partição alegada é \code{0}, \code{1}, \code{2} ou \code{j + 3} para algum \code{j : Nat}. Os casos de igualdade de identificadores são escritos separadamente. A adequação dessa partição depende da interpretação inicial dos sorts e das constantes auxiliares em Maude; a redução de cada score isolado não demonstra sua exaustividade.
+
+O módulo \code{ARITMETICA-NAT} acrescenta três equações condicionais usadas para fechar comparações simbólicas de contagens. Elas são justificadas no argumento por \code{N : Nat} e não negatividade, mas \textbf{não são demonstradas por um provador de teoremas} nesta entrega. São hipóteses auxiliares explícitas, que devem ser preservadas ao interpretar os resultados.
+
+Há uma ressalva semelhante para os lemas \code{LC}, \code{LA1}--\code{LA6}, \code{LU1}--\code{LU4}, \code{LR4} e \code{LT1}--\code{LT3}: em \code{src/invariantes.maude}, eles são introduzidos como equações auxiliares e ficam disponíveis como regras de reescrita nos módulos que os protegem. Os arquivos de prova reduzem bases, instâncias de passo e subcasos dessas equações; eles não fazem um provador independente derivar cada equação geral a partir da especificação. Por isso, as demonstrações abaixo explicam a intenção indutiva e mostram as reduções correspondentes, mas a validade geral de cada lema depende também do argumento matemático apresentado e da legitimidade das hipóteses de caso. Essa distinção é essencial para interpretar os \code{true} dos logs.
+
+O operador \code{_==_} compara termos em forma normal. Uma redução simbólica que termina sem \code{true} não seria contraexemplo nem prova; por isso, os scores fazem hipóteses de caso. Também não se usa \code{search} como substituto de indução. O script executa exploração/regressão separadamente, como evidência complementar.
+
+\section{INV-1 --- contagem por status (R7)}
+
+\textbf{Enunciado informal.} A quantidade de livros disponíveis somada à quantidade de livros emprestados é igual à quantidade total de itens no acervo.
+
+\textbf{Enunciado formal.} Para todo \code{B : Biblioteca}:
+\begin{lstlisting}
+contagemOk?(B) =
+  (qtdDisponiveis(B) + qtdEmprestados(B)) == totalLivros(B)
+\end{lstlisting}
+
+\textbf{Código do score do lema de contagem} (trecho de \code{src/provas/inv01-contagem.maude}):
+\begin{lstlisting}
+sload casos.maude
+
+reduce in CONSTANTES :
+  qtdDisponiveisA(nilA) + qtdEmprestadosA(nilA) == totalA(nilA) .
+
+fmod LC-PASSO is
+  protecting CONSTANTES .
+  eq qtdDisponiveisA(ac) + qtdEmprestadosA(ac) = totalA(ac) .
+endfm
+
+set trace on .
+reduce in LC-PASSO :
+  qtdDisponiveisA(item(lx, tx, disponivel) ; ac)
+  + qtdEmprestadosA(item(lx, tx, disponivel) ; ac)
+  == totalA(item(lx, tx, disponivel) ; ac) .
+set trace off .
+
+reduce in LC-PASSO :
+  qtdDisponiveisA(item(lx, tx, emprestado(ux)) ; ac)
+  + qtdEmprestadosA(item(lx, tx, emprestado(ux)) ; ac)
+  == totalA(item(lx, tx, emprestado(ux)) ; ac) .
+\end{lstlisting}
+
+\textbf{Argumento.} A propriedade é reduzida ao lema \code{LC} sobre \code{Acervo}:
+\begin{lstlisting}
+qtdDisponiveisA(A) + qtdEmprestadosA(A) = totalA(A).
+\end{lstlisting}
+A base \code{nilA} reduz ambos os lados a zero. No passo, a cabeça é um item disponível ou emprestado. No primeiro caso, a contagem disponível e o total aumentam em um; no segundo, a contagem emprestada e o total aumentam em um. A hipótese de indução aplica-se à cauda. As equações de consulta em \code{BIBLIOTECA} conectam o lema ao estado \code{biblioteca(A,Us)}. Os seis comandos para operações sobre estado confirmam reduções sob as partições válidas codificadas nos módulos.
+
+\textbf{Prova por casos, no estilo de proof score.} A indução é sobre \code{Acervo}, não sobre \code{Biblioteca}, porque as três funções de contagem são recursivas no acervo.
+\begin{longtable}{p{0.17\textwidth}p{0.30\textwidth}p{0.43\textwidth}}
+\toprule Caso & Instância & Redução e justificativa \\
+\midrule
+\endfirsthead
+\toprule Caso & Instância & Redução e justificativa \\
+\midrule
+\endhead
+Base & \code{A = nilA} & \code{qtdDisponiveisA(nilA) + qtdEmprestadosA(nilA) == totalA(nilA)} reduz a \code{0 + 0 == 0}, portanto \code{true}. \\
+Passo: disponível & \code{A = item(lx,tx,disponivel) ; ac} & Aplicam-se as duas equações de contagem da cabeça disponível e \code{totalA(I ; A) = 1 + totalA(A)}. A HI para \code{ac} reduz a soma residual a \code{totalA(ac)}. Ambos os lados ficam \code{1 + totalA(ac)}. \\
+Passo: emprestado & \code{A = item(lx,tx,emprestado(ux)) ; ac} & A parcela disponível não cresce; a parcela emprestada e o total crescem em um. A HI na cauda deixa ambos os lados iguais a \code{1 + totalA(ac)}. \\
+\bottomrule
+\end{longtable}
+
+O sort \code{Status} tem exatamente os construtores \code{disponivel} e \code{emprestado(IdUsuario)} na assinatura examinada. Essa é a partição estrutural usada. A ferramenta reduz os dois scores de passo, mas a alegação de que esses são todos os construtores é uma leitura da assinatura, não uma inferência do comando \code{reduce}.
+
+\textbf{Reescrita registrada.} Para a cabeça disponível, o log mostra:
+\begin{longtable}{p{0.51\textwidth}p{0.39\textwidth}}
+\toprule Termo & Regra aplicada \\
+\midrule
+\endfirsthead
+\toprule Termo & Regra aplicada \\
+\midrule
+\endhead
+\code{qtdDisponiveisA(item(lx,tx,disponivel);ac)} & Equação da contagem disponível: \code{1 + qtdDisponiveisA(ac)}. \\
+\code{qtdEmprestadosA(item(lx,tx,disponivel);ac)} & Equação da contagem emprestada: \code{qtdEmprestadosA(ac)}. \\
+Soma das parcelas na cauda & Hipótese de indução: \code{qtdDisponiveisA(ac) + qtdEmprestadosA(ac) = totalA(ac)}. \\
+\code{totalA(item(lx,tx,disponivel);ac)} & Equação de \code{totalA}: \code{1 + totalA(ac)}. \\
+\code{1 + totalA(ac) == 1 + totalA(ac)} & Igualdade embutida reduz a \code{true}. \\
+\bottomrule
+\end{longtable}
+
+O log registra 5 reescritas para esse caso. O caso emprestado também reduz a \code{true} e está no mesmo log. A contagem total é 11 reduções em \code{inv01-contagem.log}.
+
+\section{INV-2 --- ids de livros únicos (R6)}
+
+\textbf{Enunciado informal.} Em todo estado alcançável, não há duas ocorrências do mesmo identificador de livro.
+
+\textbf{Enunciado formal.} \code{idsUnicos?(B) = true}, definido por \code{idsUnicosA?(A)} sobre o acervo.
+
+\textbf{Código do score de preservação por adição} (trecho de \code{src/provas/inv02-ids-livros.maude}; as hipóteses de guarda vêm de \code{VALIDO-ADD} em \code{casos.maude}):
+\begin{lstlisting}
+fmod INV2-ADD is
+  protecting VALIDO-ADD .
+  protecting LEMA-LA2 .
+  eq idsUnicosA?(a) = true .
+endfm
+
+set trace on .
+reduce in INV2-ADD :
+  idsUnicos?(addLivro(biblioteca(a, us), l, t)) .
+set trace off .
+\end{lstlisting}
+
+\textbf{Argumento.} A base vazia reduz a \code{true}. No passo, adicionar livro é permitido apenas quando o identificador não existe; \code{LA2} reescreve a unicidade do acervo estendido como unicidade do prefixo e ausência do novo identificador no prefixo. \code{removerLivro} usa \code{LA6}, status alterado por empréstimo/devolução usa \code{LA4}, e operações de usuário não alteram o acervo. O ramo inválido é coberto pelo score INV-6 assumindo \code{invarianteTP2?} no estado de entrada; como essa conjunção inclui \code{idsUnicos?}, o score verifica a preservação sob essa hipótese.
+
+\textbf{Lemas e casos.} A indução estrutural sobre acervo usa a base vazia e uma cabeça \code{I ; A}. \code{LA1} caracteriza a existência após acrescentar um item; o caso base é \code{nilA}, e o passo usa a cabeça e a cauda. Como o lema contém igualdade de ids, o arquivo separa cinco padrões para a cabeça, o item acrescentado e o id consultado: todos iguais; cabeça e consulta iguais; item e consulta iguais; cabeça e item iguais, mas consulta distinta; e todos distintos. \code{LA2} decorre da definição recursiva de \code{idsUnicosA?} e \code{LA1}: a lista concatenada com um item é única se e somente se a lista anterior é única e o id do item não ocorre nela. Seu caso base é \code{nilA} e há dois subcasos no passo, id da cabeça igual ou diferente do id acrescentado.
+
+\code{LA3} afirma que \code{definirStatus} preserva existência. Sua base é \code{nilA}; no passo, separa-se se o id da cabeça coincide com o id alterado (e, para a consulta, se coincide com o consultado). \code{LA4} usa \code{LA3} para concluir que mudar status preserva unicidade. \code{LA5} mostra, sob \code{L =/= L2}, que remover \code{L} não altera a existência de \code{L2}; no passo, a cabeça é igual a \code{L}, igual a \code{L2}, ou diferente de ambos. \code{LA6} usa a hipótese de unicidade da lista: se a cabeça é o item removido, resta a cauda; se não é, a remoção recursa na cauda e a equação de unicidade combina a cabeça com a hipótese. O arquivo separa o valor verdadeiro/falso da unicidade na cauda para expor quando a hipótese pode ser aplicada.
+
+\textbf{Preservação pelas operações.} No estado inicial, \code{idsUnicos?(bibliotecaVazia)} reduz a \code{true}. Para cada uma das seis operações, o score trata o ramo válido:
+\begin{longtable}{p{0.22\textwidth}p{0.67\textwidth}}
+\toprule Operação válida & Passo de preservação \\
+\midrule
+\endfirsthead
+\toprule Operação válida & Passo de preservação \\
+\midrule
+\endhead
+\code{addLivro} & A guarda dá \code{existeA?(a,l)=false}. \code{LA2} transforma a meta em \code{idsUnicosA?(a) and not existeA?(a,l)}; a primeira parcela é a HI e a segunda é a guarda. \\
+\code{removerLivro} & A guarda exige livro existente e disponível. \code{LA6}, com a HI \code{idsUnicosA?(a)=true}, dá unicidade após \code{removerA}. \\
+\code{registrarUsuario} & O acervo não muda; a propriedade reduz à HI \code{idsUnicosA?(a)=true}. \\
+\code{removerUsuario} & O acervo não muda; a propriedade reduz à HI. \\
+\code{emprestar} & \code{definirStatus} altera apenas status; \code{LA4} preserva \code{idsUnicosA?}. \\
+\code{devolver} & Também altera apenas status; aplica-se \code{LA4}. \\
+\bottomrule
+\end{longtable}
+
+Nos ramos inválidos, INV-6 assume \code{invarianteTP2?} do estado de entrada e reduz a implicação de preservação para cada motivo de recusa. Como \code{invariante?} contém \code{idsUnicos?}, isso fornece a hipótese necessária para a preservação nesses scores. A inicialização e preservação em todos os casos, combinadas por indução nas transições que geram estados alcançáveis, constituem o argumento indutivo do relatório; Maude não executa essa indução global automaticamente.
+
+\textbf{Auxiliares usados.} \code{LA1} caracteriza busca após acrescentar um item; \code{LA2} caracteriza unicidade após acrescentar; \code{LA3} e \code{LA4} tratam mudança de status; \code{LA5} e \code{LA6} tratam remoção. Os módulos contêm casos para igualdades de ids e para o valor da unicidade da cauda.
+
+\textbf{Resultado.} 34 reduções em \code{inv02-ids-livros.log}, todas com resultado \code{true}. O caminho rastreado para \code{addLivro} confirma a guarda de ausência, a equação \code{LA2} e a hipótese \code{idsUnicosA?(a)=true}. A redução cobre esse score e suas hipóteses; a conclusão de preservação geral usa o argumento indutivo e a cobertura de casos descritos acima.
+
+\textbf{Reescrita rastreada:} \code{addLivro} válido. O módulo \code{VALIDO-ADD} declara \code{existeA?(a,l)=false}, e \code{INV2-ADD} declara a HI \code{idsUnicosA?(a)=true}. O caminho do log pode ser lido assim:
+\begin{lstlisting}
+idsUnicos?(addLivro(biblioteca(a,us),l,t))
+-> idsUnicos?(if podeAddLivro?(...) then biblioteca(a ; item(l,t,disponivel),us) else ... fi)
+-> idsUnicos?(biblioteca(a ; item(l,t,disponivel),us)) [guarda = true]
+-> idsUnicosA?(a ; item(l,t,disponivel)) [consulta do estado]
+-> not existeA?(a,l) and idsUnicosA?(a) [definicao recursiva]
+-> not false and true [guarda e HI]
+-> true and true
+-> true
+\end{lstlisting}
+O trace registra as equações de \code{addLivro}, \code{podeAddLivro?}, \code{pertence?}, \code{idsUnicos?}, \code{idsUnicosA?} e \code{getId}. O score tem 12 reescritas contabilizadas. Isso é o ramo válido de adição; o ramo de guarda falsa aparece no INV-6.
+
+\section{INV-3 --- usuários únicos (E1)}
+
+\textbf{Enunciado informal.} Em todo estado alcançável, cada identificador aparece no máximo uma vez na lista de usuários.
+
+\textbf{Enunciado formal.} \code{usuariosUnicos?(B) = true}, definido por \code{unicosU?(Us)}.
+
+\textbf{Código do score de cadastro válido} (trecho de \code{src/provas/inv03-ids-usuarios.maude}; \code{VALIDO-REG} está definido em \code{casos.maude}):
+\begin{lstlisting}
+fmod INV3-REG is
+  protecting VALIDO-REG .
+  protecting LEMA-LU2 .
+  eq unicosU?(us) = true .
+endfm
+
+set trace on .
+reduce in INV3-REG :
+  usuariosUnicos?(registrarUsuario(biblioteca(a, us), u)) .
+set trace off .
+\end{lstlisting}
+
+\textbf{Argumento.} A base \code{nilU} reduz a \code{true}. No passo, \code{registrarUsuario} válido acrescenta um usuário ausente. \code{LU2} decompõe a unicidade da lista estendida em unicidade da cauda e ausência do novo usuário. \code{removerUsuario} usa \code{LU4}; as operações sobre livros deixam a lista de usuários inalterada. Os ramos inválidos são cobertos por INV-6 sob a hipótese composta de entrada.
+
+\textbf{Lemas e casos.} A indução é estrutural sobre \code{Usuarios}, com base \code{nilU} e passo \code{U \& Us}. \code{LU1} caracteriza a busca após acrescentar um usuário: base vazia; passo com cinco padrões de igualdade entre cabeça, usuário acrescentado e usuário consultado, análogos aos casos de \code{LA1}. \code{LU2} reescreve \code{unicosU?(Us \& U)} como \code{unicosU?(Us) and not existeU?(Us,U)}; no passo, separa se a cabeça é igual ou diferente de \code{U}. \code{LU3} afirma que remover \code{U} preserva a existência de \code{U2} quando \code{U =/= U2}; os casos do passo são cabeça igual a \code{U}, igual a \code{U2}, ou diferente de ambos. \code{LU4} usa a unicidade da cauda: se a cabeça é removida, sobra a cauda; caso contrário, a recursão remove na cauda e a HI mantém sua unicidade. A hipótese \code{unicosU?(Us)=true} é explicitada nos subcasos usados.
+
+\textbf{Passos para as seis operações.} A base do estado é \code{usuariosUnicos?(bibliotecaVazia)=true}. \code{addLivro}, \code{removerLivro}, \code{emprestar} e \code{devolver} não alteram \code{Usuarios}, portanto a propriedade no estado resultante reduz exatamente à HI \code{unicosU?(us)=true}. \code{registrarUsuario} válido usa guarda \code{existeU?(us,u)=false} e \code{LU2}; sua meta fica \code{unicosU?(us) and not existeU?(us,u)}, HI e guarda. \code{removerUsuario} válido usa \code{LU4} com a HI de unicidade. Para todas as operações inválidas, INV-6 verifica preservação da conjunção que contém \code{usuariosUnicos?}, assumindo essa conjunção no estado de entrada.
+
+\textbf{Auxiliares e resultado.} \code{LU1} caracteriza a busca após acrescentar; \code{LU2} caracteriza unicidade após acrescentar; \code{LU3} e \code{LU4} tratam remoção. Os casos do passo estrutural estão em \code{inv03-ids-usuarios.maude}. O log registra 25 reduções, todas \code{true}, em \code{inv03-ids-usuarios.log}.
+
+\textbf{Reescrita rastreada:} cadastro válido. \code{VALIDO-REG} declara \code{existeU?(us,u)=false}; \code{INV3-REG} declara a HI \code{unicosU?(us)=true}. O trace contém:
+\begin{lstlisting}
+usuariosUnicos?(registrarUsuario(biblioteca(a,us),u))
+-> usuariosUnicos?(if podeRegistrar?(...) then biblioteca(a,us & u) else ... fi)
+-> usuariosUnicos?(biblioteca(a,us & u)) [guarda = true]
+-> unicosU?(us & u) [consulta do estado]
+-> not existeU?(us,u) and unicosU?(us) [LU2]
+-> not false and true [guarda e HI]
+-> true and true
+-> true
+\end{lstlisting}
+O trace confirma o uso das equações \code{registrarUsuario}, \code{podeRegistrar?}, \code{existeUsuario?}, \code{usuariosUnicos?} e \code{unicosU?}, além da hipótese de indução. Esse score tem 14 reescritas. O cadastro duplicado é tratado como ramo inválido em INV-6.
+
+\section{INV-6 --- operações inválidas}
+
+\textbf{Enunciado informal.} Quando uma operação com guarda é recusada, ela preserva o estado; o diagnóstico retorna o primeiro erro da ordem definida em \code{DIAGNOSTICO}.
+
+\textbf{Forma verificada.} Em cada módulo de motivo inválido, os scores reduzem: (a) a igualdade entre o estado após a operação e o estado original; (b) a igualdade entre o diagnóstico e o erro esperado; e (c) a implicação de preservação de \code{invarianteTP2?} para o usuário simbólico \code{u2}.
+\begin{lstlisting}
+invarianteTP2?(B, U) = invariante?(B) and limiteOk?(B, U)
+\end{lstlisting}
+
+\textbf{Código do score para empréstimo recusado por limite} (trecho de \code{src/provas/inv06-operacoes-invalidas.maude}; o módulo de hipóteses \code{INVALIDO-EMP-4} está em \code{casos.maude}):
+\begin{lstlisting}
+fmod INV6-EMP-4 is
+  protecting INVALIDO-EMP-4 .
+  protecting LEMA-LC .
+endfm
+
+set trace on .
+reduce in INV6-EMP-4 :
+  emprestar(biblioteca(a, us), l, u) == biblioteca(a, us) .
+set trace off .
+
+reduce in INV6-EMP-4 :
+  diagEmprestar(biblioteca(a, us), l, u) == errLimiteExcedido .
+
+reduce in INV6-EMP-4 :
+  invarianteTP2?(biblioteca(a, us), u2)
+  implies invarianteTP2?(emprestar(biblioteca(a, us), l, u), u2) .
+\end{lstlisting}
+
+\textbf{Casos codificados.} \code{addLivro}: id já existente. \code{removerLivro}: ausente ou emprestado. \code{registrarUsuario}: duplicado. \code{removerUsuario}: inexistente (contagem 0 ou positiva) ou com empréstimos. \code{emprestar}: usuário inexistente, livro inexistente, livro indisponível/emprestado ou limite atingido. \code{devolver}: livro ausente ou não pertencente ao usuário informado. Os módulos seguem a ordem das guardas/diagnósticos da especificação.
+
+\textbf{Partição e raciocínio de cada guarda.} A tabela mostra como as negações são separadas em subcasos disjuntos pela ordem de avaliação das equações. \code{U} denota usuário registrado, \code{E} existência do livro, \code{D} disponibilidade e \code{n=qtdDe(B,U)}.
+\begin{longtable}{p{0.20\textwidth}p{0.48\textwidth}p{0.22\textwidth}}
+\toprule Operação & Subcasos de guarda falsa codificados & Diagnóstico \\
+\midrule
+\endfirsthead
+\toprule Operação & Subcasos de guarda falsa codificados & Diagnóstico \\
+\midrule
+\endhead
+\code{addLivro} & id já existe & \code{errIdRepetido} \\
+\code{removerLivro} & \code{not E}; ou \code{E and not D} & \code{errLivroInexistente}; \code{errLivroEmprestado} \\
+\code{registrarUsuario} & usuário já existe & \code{errUsuarioRepetido} \\
+\code{removerUsuario} & usuário ausente, com contagem 0 ou positiva; ou presente com \code{n>0} & \code{errUsuarioInexistente}; \code{errUsuarioComLivros} \\
+\code{emprestar} & \code{not U}; ou \code{U and not E}; ou \code{U and E and not D}; ou \code{U and E and D and n>=3} & erros de usuário inexistente, livro inexistente, já emprestado e limite excedido \\
+\code{devolver} & \code{not E}; ou \code{E} e o livro não pertence ao usuário & \code{errLivroInexistente}; \code{errNaoEmprestadoAoUsuario} \\
+\bottomrule
+\end{longtable}
+
+Para \code{removerUsuario}, a contagem natural é separada em zero ou \code{j+1}. Para o limite três, \code{n<3} vale nos casos \code{0}, \code{1}, \code{2}; a negação é particionada como \code{n=j+3}, pois todo natural maior ou igual a três tem essa forma. Essa exaustividade é uma justificativa matemática externa aos \code{reduce}. Para \code{devolver}, o predicado de posse implica existência; o lema \code{LR4} é usado para eliminar o subcaso ``não existe e possui''. O score ainda separa livro inexistente do livro existente mas pertencente a outro usuário.
+
+\textbf{Reescrita rastreada: empréstimo recusado pelo limite.} No módulo \code{INVALIDO-EMP-4}, as hipóteses são \code{U=true}, \code{E=true}, \code{D=true} e \code{n=j+3}. A meta de igualdade de estados percorre:
+\begin{lstlisting}
+emprestar(B,L,U)
+-> if podeEmprestar?(B,L,U) then biblioteca(definirStatus(...)) else B fi
+-> if (n < 3) and D and E and U then ... else B fi
+-> if (j + 3 < 3) and true and true and true then ... else B fi
+-> if false and true and true and true then ... else B fi
+-> B
+B == B
+-> true
+\end{lstlisting}
+O passo \code{j+3 < 3 -> false} usa a equação condicional de \code{ARITMETICA-NAT} \code{N+M<K=false} quando \code{M>=K}, com \code{M=K=3}. O log apresenta ainda, em módulo separado, o diagnóstico \code{errLimiteExcedido}. Este caminho é o subcaso do limite; os demais motivos seguem a mesma forma: a primeira condição falsa seleciona o ramo \code{else}, e a equação do diagnóstico devolve o erro correspondente.
+
+\textbf{Limite do resultado.} O score comprova as reduções sob as equações de caso de cada módulo. A igualdade de estado no ramo inválido segue diretamente da equação da operação; os diagnósticos são verificações dos ramos especificados. A partição dos motivos é um argumento deste relatório e deve ser conferida junto com a ordem real de avaliação. A preservação da conjunção \code{invarianteTP2?} é uma implicação sob a hipótese de que ela já vale; não prova que todos os estados alcançáveis a satisfazem.
+
+\textbf{Resultado.} 48 reduções \code{true} em \code{inv06-operacoes-invalidas.log}. Os motivos contemplados e a quantidade de reduções foram conferidos na execução atual.
+
+\section{PROP-7 --- cardinalidade antes/depois}
+
+\textbf{Enunciado informal.} No ramo válido, acrescentar livro aumenta o total em um; remover um livro existente diminui o total em um. As outras quatro operações válidas preservam o total de livros.
+
+\textbf{Enunciados formais.}
+\begin{lstlisting}
+totalLivros(addLivro(B,L,T)) = totalLivros(B) + 1       (se addLivro e valido)
+totalLivros(removerLivro(B,L)) + 1 = totalLivros(B)    (se removerLivro e valido)
+totalLivros(op(B,...)) = totalLivros(B)                 (demais operacoes validas)
+\end{lstlisting}
+
+\textbf{Código do score para adicionar livro} (trecho de \code{src/provas/prop07-cardinalidade.maude}; \code{VALIDO-ADD} fornece a hipótese da guarda e \code{LEMA-LT1} a equação auxiliar):
+\begin{lstlisting}
+fmod P7-ADD is
+  protecting VALIDO-ADD .
+  protecting LEMA-LT1 .
+endfm
+
+set trace on .
+reduce in P7-ADD :
+  totalLivros(addLivro(biblioteca(a, us), l, t))
+  == totalLivros(biblioteca(a, us)) + 1 .
+set trace off .
+\end{lstlisting}
+
+\textbf{Argumento e resultado.} \code{LT1} trata o item acrescentado, \code{LT2} mostra que \code{definirStatus} preserva o total e \code{LT3} trata a remoção sob a premissa de que o id existe. A execução contém 15 reduções \code{true} em \code{prop07-cardinalidade.log}. São propriedades antes/depois condicionadas aos ramos válidos; não são invariantes de estado no sentido de um predicado \code{inv : Biblioteca -> Bool}.
+
+\textbf{Lemas.} \code{LT1} prova \code{totalA(A ; I)=totalA(A)+1}: base \code{A=nilA}; passo \code{A=ix ; ac}, no qual a equação recursiva de \code{totalA} acrescenta um por item. \code{LT2} prova \code{totalA(definirStatus(A,L,S))=totalA(A)}: base \code{nilA}; passo separa a cabeça com id igual ou diferente de \code{L}. Em ambos os casos, mudar status não altera o número de itens. \code{LT3} afirma, sob \code{existeA?(A,L)=true}, que \code{totalA(removerA(A,L))+1=totalA(A)}. Se a cabeça é o id removido, a operação retorna a cauda e a existência da lista confirma que a lista tinha ao menos aquele item. Se a cabeça difere, a remoção recursa na cauda; a hipótese condicional sobre existência aplica-se à cauda quando o id procurado ainda ocorre nela. O módulo também inclui um score para a premissa impossível (\code{existeA?=false}) demonstrando a negação dessa premissa no subcaso correspondente.
+
+\textbf{Passos pelas operações.} \code{addLivro} válido usa \code{LT1} e a guarda de id ausente, obtendo o aumento de uma unidade. \code{removerLivro} válido usa \code{LT3} e a guarda de existência/disponibilidade. \code{registrarUsuario} e \code{removerUsuario} não modificam o acervo, logo o total permanece. \code{emprestar} e \code{devolver} usam \code{LT2}, pois só alteram status. Os scores para os cinco casos da lista acima são executados sob suas hipóteses de ramo válido. Esta propriedade antes/depois não inclui, nesta versão, os ramos inválidos; a preservação nesses ramos decorre da igualdade de estado verificada em INV-6.
+
+\textbf{Reescrita rastreada:} \code{addLivro} válido. No módulo \code{VALIDO-ADD}, a hipótese \code{existeA?(a,l)=false} faz a guarda verdadeira. O log mostra:
+\begin{lstlisting}
+totalLivros(addLivro(biblioteca(a,us),l,t))
+-> totalA(a ; item(l,t,disponivel))                 [addLivro e totalLivros]
+-> 1 + totalA(a)                                    [definicao recursiva de totalA]
+totalLivros(biblioteca(a,us))
+-> totalA(a)                                        [totalLivros]
+meta: 1 + totalA(a) == 1 + totalA(a)
+-> true                                             [_==_]
+\end{lstlisting}
+No registro rastreado, o Maude contabiliza 11 reescritas, pois inclui a avaliação da guarda e as reduções internas não abreviadas acima.
+
+\section{Propriedades não demonstradas e limitações}
+
+O predicado \code{donosRegistrados?} verifica que os usuários referenciados por empréstimos estão registrados; \code{limiteOk?} verifica que a contagem de empréstimos não excede três. Embora ambos apareçam no código, não há nesta versão prova de que valham em todos os estados alcançáveis. E2, E3 e E4 estão implementadas como condições de guardas, mas uma guarda não substitui uma prova de preservação/invariante.
+
+R3 (devolução torna o item disponível) e a correção funcional completa das operações também não recebem teoremas independentes nesta versão. O relatório não afirma que essas regras foram provadas universalmente. A implementação das operações e seus diagnósticos é descrita para contextualizar os scores.
+
+Limitações metodológicas: (1) \code{reduce} normaliza os termos de cada módulo, mas não executa por si só a indução matemática; (2) exaustividade das partições é argumento manual; (3) os fatos aritméticos de \code{ARITMETICA-NAT} são axiomas equacionais auxiliares não provados por ferramenta; (4) os logs provam que uma execução particular chegou às saídas registradas, não que todos os enunciados do relatório foram formalmente derivados por um provador indutivo.
+
+\section{Execução e artefatos}
+
+Comando executado:
+\begin{lstlisting}[language=bash]
+src/provas/rodar-provas.sh
+\end{lstlisting}
+
+O script informou cinco arquivos com 11, 34, 25, 48 e 15 reduções, sem avisos, todos com resultado \code{true}. As regressões de \code{demo-biblioteca.maude} e \code{verificacao.maude} foram comparadas com os logs de referência e passaram. O resumo da execução e a identificação do ambiente estão em \code{docs/execucao/tp2/resumo-execucao.txt} e \code{docs/execucao/tp2/ambiente.txt}; os logs integrais estão no mesmo diretório.
+
+Para repetir em outra máquina, use \code{MAUDE=/caminho/do/maude src/provas/rodar-provas.sh}. A versão do executável deve ser registrada a partir da saída real do script; não se deve assumir que toda instalação identificada como Maude é a versão 3.5.1.
+
+Os trechos acima mostram os scores representativos de cada propriedade. Os arquivos completos, com todos os lemas e subcasos executados, permanecem em \code{src/provas/}: \code{inv01-contagem.maude}, \code{inv02-ids-livros.maude}, \code{inv03-ids-usuarios.maude}, \code{inv06-operacoes-invalidas.maude} e \code{prop07-cardinalidade.maude}. As hipóteses de ramo e os lemas auxiliares comuns estão em \code{casos.maude} e \code{invariantes.maude}; os resultados integrais estão nos logs citados neste relatório.
+
+\section{Conclusão}
+
+O estado atual contém scores executáveis para três propriedades de estado (contagem, ids de livros e usuários únicos), uma propriedade de operações inválidas e relações de cardinalidade. A execução mais recente confirmou 133 reduções com resultado \code{true} e regressões do TP1 aprovadas. A força da conclusão é delimitada pelos casos e hipóteses dos scores e pelos argumentos matemáticos apresentados: o Maude executou as reduções, enquanto indução, exaustividade e os lemas aritméticos auxiliares não foram verificados automaticamente. As propriedades de coerência e limite de empréstimos seguem pendentes como invariantes de estado.
+
+\end{document}

@@ -3,21 +3,21 @@ search in DINAMICA : bibliotecaVazia =>* B such that invariante?(B) =/= true =
     true .
 
 No solution.
-states: 6613  rewrites: 9161861 in 382ms cpu (383ms real) (23962287
+states: 6613  rewrites: 9161861 in 469ms cpu (469ms real) (19534884
     rewrites/second)
 ==========================================
 search in DINAMICA : bibliotecaVazia =>* B such that coerente?(B) =/= true =
     true .
 
 No solution.
-states: 6613  rewrites: 81205087 in 2452ms cpu (2454ms real) (33109432
+states: 6613  rewrites: 81205087 in 2931ms cpu (2938ms real) (27705590
     rewrites/second)
 ==========================================
 search [1] in DINAMICA : bibliotecaVazia =>* B such that qtdDe(B, usuario(1))
     == 3 = true .
 
 Solution 1 (state 1421)
-states: 1422  rewrites: 632229 in 23ms cpu (24ms real) (26595532
+states: 1422  rewrites: 632229 in 31ms cpu (31ms real) (20394483
     rewrites/second)
 B --> biblioteca(item(livro(1), "t1", emprestado(usuario(1))) ; item(livro(2),
     "t2", emprestado(usuario(1))) ; item(livro(3), "t3", emprestado(usuario(
@@ -27,7 +27,7 @@ search [1] in DINAMICA : bibliotecaVazia =>* B such that diagEmprestar(B,
     livro(4), usuario(1)) == errLimiteExcedido = true .
 
 Solution 1 (state 2701)
-states: 2702  rewrites: 1615993 in 61ms cpu (61ms real) (26348284
+states: 2702  rewrites: 1615993 in 78ms cpu (79ms real) (20717858
     rewrites/second)
 B --> biblioteca(item(livro(1), "t1", emprestado(usuario(1))) ; item(livro(2),
     "t2", emprestado(usuario(1))) ; item(livro(3), "t3", emprestado(usuario(
@@ -37,21 +37,21 @@ search [1] in DINAMICA : bibliotecaVazia =>* B such that diagEmprestar(B,
     livro(1), usuario(2)) == errLivroJaEmprestado = true .
 
 Solution 1 (state 44)
-states: 45  rewrites: 7110 in 0ms cpu (0ms real) (59250000 rewrites/second)
+states: 45  rewrites: 7110 in 0ms cpu (0ms real) (~ rewrites/second)
 B --> biblioteca(item(livro(1), "t1", emprestado(usuario(2))), usuario(2))
 ==========================================
 search [1] in DINAMICA : bibliotecaVazia =>* B such that diagRemoverUsuario(B,
     usuario(1)) == errUsuarioComLivros = true .
 
 Solution 1 (state 42)
-states: 43  rewrites: 6139 in 0ms cpu (0ms real) (~ rewrites/second)
+states: 43  rewrites: 6139 in 1ms cpu (0ms real) (6139000 rewrites/second)
 B --> biblioteca(item(livro(1), "t1", emprestado(usuario(1))), usuario(1))
 ==========================================
 search [1] in DINAMICA : bibliotecaVazia =>* B such that qtdEmprestados(B) == 4
     = true .
 
 Solution 1 (state 5941)
-states: 5942  rewrites: 5319166 in 213ms cpu (214ms real) (24868117
+states: 5942  rewrites: 5319166 in 261ms cpu (261ms real) (20379946
     rewrites/second)
 B --> biblioteca(item(livro(1), "t1", emprestado(usuario(1))) ; item(livro(2),
     "t2", emprestado(usuario(1))) ; item(livro(3), "t3", emprestado(usuario(

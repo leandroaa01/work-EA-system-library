@@ -1,6 +1,6 @@
 ==========================================
 reduce in CONSTANTES : totalA(ix) == 1 + totalA(nilA) .
-rewrites: 6 in 0ms cpu (0ms real) (2000000 rewrites/second)
+rewrites: 6 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in LT1-PASSO : totalA(ix ; ac ; item(li, ti, si)) == 1 + totalA(ix ; ac)
@@ -29,7 +29,7 @@ result Bool: true
 ==========================================
 reduce in LT3-PASSO : existeA?(item(l, tx, sx) ; ac, l) implies 1 + totalA(
     removerA(item(l, tx, sx) ; ac, l)) == totalA(item(l, tx, sx) ; ac) .
-rewrites: 18 in 0ms cpu (0ms real) (4500000 rewrites/second)
+rewrites: 18 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in LT3-PASSO-T : existeA?(item(lx, tx, sx) ; ac, l) implies 1 + totalA(
@@ -123,7 +123,7 @@ totalA(a)
 1 + totalA(a) == 1 + totalA(a)
 --->
 true
-rewrites: 11 in 0ms cpu (0ms real) (159420 rewrites/second)
+rewrites: 11 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in P7-REML : 1 + totalLivros(removerLivro(biblioteca(a, us), l)) ==

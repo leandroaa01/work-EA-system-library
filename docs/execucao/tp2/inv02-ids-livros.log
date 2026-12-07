@@ -1,7 +1,7 @@
 ==========================================
 reduce in CONSTANTES : existeA?(item(li, ti, si), li) == (existeA?(nilA, li) or
     getId(item(li, ti, si)) == li) .
-rewrites: 16 in 0ms cpu (0ms real) (5333333 rewrites/second)
+rewrites: 16 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in CONSTANTES : existeA?(item(li, ti, si), l) == (existeA?(nilA, l) or

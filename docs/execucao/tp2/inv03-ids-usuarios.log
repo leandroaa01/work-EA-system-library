@@ -1,6 +1,6 @@
 ==========================================
 reduce in CONSTANTES : existeU?(u, u) == (existeU?(nilU, u) or u == u) .
-rewrites: 14 in 0ms cpu (0ms real) (4666666 rewrites/second)
+rewrites: 14 in 0ms cpu (0ms real) (~ rewrites/second)
 result Bool: true
 ==========================================
 reduce in CONSTANTES : existeU?(u, u2) == (existeU?(nilU, u2) or u == u2) .
